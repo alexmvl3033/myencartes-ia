@@ -1,0 +1,1070 @@
+[
+{
+"id": "abacaxi",
+"nome": "Abacaxi",
+"medida": "",
+"extras": ""
+},
+{
+"id": "acem-bovino",
+"nome": "Acém Bovino",
+"medida": "",
+"extras": ""
+},
+{
+"id": "acem-bovino-prato",
+"nome": "Acém Bovino",
+"medida": "",
+"extras": ""
+},
+{
+"id": "achocolatado-betania-kids-200ml",
+"nome": "Achocolatado Betânia Kids 200ml",
+"medida": "",
+"extras": ""
+},
+{
+"id": "achocolatado-nescau-prontinho-180ml",
+"nome": "Achocolatado Nescau Prontinho 180ml",
+"medida": "",
+"extras": ""
+},
+{
+"id": "acucar-coruripe-cristal",
+"nome": "Açúcar Coruripe Cristal",
+"medida": "1kg",
+"extras": ""
+},
+{
+"id": "acucar-cristal-ecocucar-1kg",
+"nome": "Açúcar Cristal Ecoçúcar 1kg",
+"medida": "",
+"extras": ""
+},
+{
+"id": "acucar-ecocucar-1kg-2-pacotes",
+"nome": "Açúcar Ecoçúcar 1kg",
+"medida": "",
+"extras": ""
+},
+{
+"id": "agua-sanitaria-clorito-1l",
+"nome": "Água Sanitária Clorito 1l",
+"medida": "",
+"extras": "*candida"
+},
+{
+"id": "agua-sanitaria-clorito-1l-3-garrafas",
+"nome": "Água Sanitária Clorito 1l",
+"medida": "",
+"extras": "*candida"
+},
+{
+"id": "agua-sanitaria-isabel-1l",
+"nome": "Água Sanitária Isabel 1l",
+"medida": "",
+"extras": "*candida"
+},
+{
+"id": "alho-roxo",
+"nome": "Alho Roxo",
+"medida": "",
+"extras": ""
+},
+{
+"id": "arroz-achei-parboilizado-1kg",
+"nome": "Arroz Achei Parboilizado 1kg",
+"medida": "",
+"extras": ""
+},
+{
+"id": "arroz-panelaco-parboilizado-1kg",
+"nome": "Arroz Panelaço Parboilizado 1kg",
+"medida": "",
+"extras": ""
+},
+{
+"id": "arroz-seu-arroz-parboilizado",
+"nome": "Arroz seu Arroz Parboilizado",
+"medida": "1kg",
+"extras": ""
+},
+{
+"id": "ave-banquete-regina",
+"nome": "Ave Banquete Regina",
+"medida": "",
+"extras": ""
+},
+{
+"id": "azeite-gallo-500ml",
+"nome": "Azeite Gallo 500ml",
+"medida": "",
+"extras": ""
+},
+{
+"id": "batata-easy-chef-2kg",
+"nome": "Batata Easy Chef 2kg",
+"medida": "",
+"extras": ""
+},
+{
+"id": "batata-palha-ruppers-60g",
+"nome": "Batata Palha Ruppers 60g",
+"medida": "",
+"extras": ""
+},
+{
+"id": "beterraba",
+"nome": "Beterraba",
+"medida": "",
+"extras": ""
+},
+{
+"id": "biscoito-coelho-mini-maizena-300g",
+"nome": "Biscoito Coelho Mini Maizena 300g",
+"medida": "",
+"extras": ""
+},
+{
+"id": "biscoito-coquinho-coelho-300g",
+"nome": "Biscoito Coquinho Coelho 300g",
+"medida": "",
+"extras": ""
+},
+{
+"id": "biscoito-fortaleza-sortido-400g",
+"nome": "Biscoito Fortaleza Sortido 400g",
+"medida": "",
+"extras": ""
+},
+{
+"id": "biscoito-rancheiro-coco-300g",
+"nome": "Biscoito Rancheiro Coco 300g",
+"medida": "",
+"extras": ""
+},
+{
+"id": "biscoito-sortido-doce-coelho-350g",
+"nome": "Biscoito Sortido Doce Coelho 350g",
+"medida": "",
+"extras": "bolacha"
+},
+{
+"id": "bisteca-bovina",
+"nome": "Bisteca Bovina",
+"medida": "",
+"extras": ""
+},
+{
+"id": "bisteca-suina",
+"nome": "Bisteca Suína",
+"medida": "",
+"extras": ""
+},
+{
+"id": "body-splash-laborene-200ml",
+"nome": "Body Splash Laborene 200ml",
+"medida": "",
+"extras": ""
+},
+{
+"id": "cabare-ice-limao-275ml",
+"nome": "Cabare ice Limão 275ml",
+"medida": "",
+"extras": ""
+},
+{
+"id": "cachaca-pirassununga-51-965ml",
+"nome": "Cachaça Pirassununga 51 965ml",
+"medida": "",
+"extras": ""
+},
+{
+"id": "cafe-kimimo-a-vacuo-250g",
+"nome": "Café Kimimo a Vácuo 250g",
+"medida": "",
+"extras": ""
+},
+{
+"id": "cafe-pilao-a-vacuo-250g",
+"nome": "Café Pilão a Vácuo 250g",
+"medida": "",
+"extras": ""
+},
+{
+"id": "cafe-puro-vacuo-250g",
+"nome": "Café Puro Vácuo 250g",
+"medida": "",
+"extras": ""
+},
+{
+"id": "caixa-bombom-garoto-220g",
+"nome": "Caixa Bombom Garoto 220g",
+"medida": "",
+"extras": "*bombom *chocolate"
+},
+{
+"id": "caixa-bombom-nestle-220g",
+"nome": "Caixa Bombom Nestle 220g",
+"medida": "",
+"extras": "*bombom *chocolate"
+},
+{
+"id": "campari-998ml",
+"nome": "Campari 998ml",
+"medida": "",
+"extras": ""
+},
+{
+"id": "carne-de-hamburguer-rezende-56g",
+"nome": "Carne de Hamburguer Rezende 56g",
+"medida": "",
+"extras": "*hamburguer"
+},
+{
+"id": "carne-moida-natal",
+"nome": "Carne Moida",
+"medida": "",
+"extras": ""
+},
+{
+"id": "cebola-branca",
+"nome": "Cebola Branca",
+"medida": "",
+"extras": ""
+},
+{
+"id": "cenoura",
+"nome": "Cenoura",
+"medida": "",
+"extras": ""
+},
+{
+"id": "cerveja-bohemia-lt-350ml",
+"nome": "Cerveja Bohemia lt 350ml",
+"medida": "",
+"extras": "lata"
+},
+{
+"id": "cerveja-brahma-chopp-lata-350ml",
+"nome": "Cerveja Brahma Chopp Lata 350ml",
+"medida": "",
+"extras": "lata"
+},
+{
+"id": "cerveja-lokal-lata-350ml",
+"nome": "Cerveja Lokal Lata 350ml",
+"medida": "",
+"extras": "lata"
+},
+{
+"id": "cerveja-lokal-pilsen-lt-350ml",
+"nome": "Cerveja Lokal Pilsen lt 350ml",
+"medida": "",
+"extras": "lata"
+},
+{
+"id": "cerveja-skol-lt-350ml",
+"nome": "Cerveja Skol lt 350ml",
+"medida": "",
+"extras": "lata"
+},
+{
+"id": "conhaque-dreher-900ml",
+"nome": "Conhaque Dreher 900ml",
+"medida": "",
+"extras": ""
+},
+{
+"id": "costela-suina-natal",
+"nome": "Costela Suína",
+"medida": "",
+"extras": ""
+},
+{
+"id": "coxa-sobrecoxa-lar-pacote",
+"nome": "Coxa Sobrecoxa lar Pacote",
+"medida": "",
+"extras": "frango"
+},
+{
+"id": "coxa-sobrecoxa-tijuca-bandeja-1kg",
+"nome": "Coxa Sobrecoxa Tijuca Bandeja 1kg",
+"medida": "",
+"extras": "frango"
+},
+{
+"id": "coxinha-da-asa-tabua",
+"nome": "Coxinha da asa",
+"medida": "",
+"extras": "frango"
+},
+{
+"id": "cream-cracker-marilan-integral-335g",
+"nome": "Cream Cracker Marilan Integral 335g",
+"medida": "",
+"extras": "*biscoito"
+},
+{
+"id": "creme-culinario-mococa-200g",
+"nome": "Creme Culinário Mococa 200g",
+"medida": "",
+"extras": ""
+},
+{
+"id": "creme-de-leite-betania-200g",
+"nome": "Creme de Leite Betânia 200g",
+"medida": "",
+"extras": ""
+},
+{
+"id": "creme-de-leite-damare-200ml",
+"nome": "Creme de Leite Damare 200ml",
+"medida": "",
+"extras": ""
+},
+{
+"id": "desinfetante-lava-bem-1l",
+"nome": "Desinfetante Lava bem 1l",
+"medida": "",
+"extras": ""
+},
+{
+"id": "desinfetante-lava-bem-1l-5-frascos",
+"nome": "Desinfetante Lava bem 1l",
+"medida": "",
+"extras": ""
+},
+{
+"id": "desinfetante-retiro-1l",
+"nome": "Desinfetante Retiro 1l",
+"medida": "",
+"extras": ""
+},
+{
+"id": "desodorante-monange-150ml",
+"nome": "Desodorante Monange 150ml",
+"medida": "",
+"extras": ""
+},
+{
+"id": "desodorante-rexona-150ml",
+"nome": "Desodorante Rexona 150ml",
+"medida": "",
+"extras": ""
+},
+{
+"id": "desodorante-rexona-150ml-7-latas",
+"nome": "Desodorante Rexona 150ml",
+"medida": "",
+"extras": ""
+},
+{
+"id": "detergente-limpol-500ml",
+"nome": "Detergente Limpol 500ml",
+"medida": "",
+"extras": ""
+},
+{
+"id": "detergente-ype-500ml",
+"nome": "Detergente Ypê 500ml",
+"medida": "",
+"extras": ""
+},
+{
+"id": "detergente-ype-500ml-3-frascos",
+"nome": "Detergente Ypê 500ml",
+"medida": "",
+"extras": ""
+},
+{
+"id": "dueto-predilecta-170g-sache",
+"nome": "Dueto Predilecta 170g Sachê",
+"medida": "",
+"extras": ""
+},
+{
+"id": "empanado-auroggets-aurora",
+"nome": "Empanado Auroggets Aurora",
+"medida": "",
+"extras": "frango *nuggets"
+},
+{
+"id": "empanado-auroggets-kids-queijo",
+"nome": "Empanado Auroggets Kids Queijo",
+"medida": "",
+"extras": "frango *nuggets"
+},
+{
+"id": "energetico-monster-4-sabores-473ml",
+"nome": "Energético Monster 473ml",
+"medida": "",
+"extras": ""
+},
+{
+"id": "energetico-monster-green-473ml",
+"nome": "Energético Monster Green 473ml",
+"medida": "",
+"extras": ""
+},
+{
+"id": "energetico-monster-mango-473ml",
+"nome": "Energético Monster Mango 473ml",
+"medida": "",
+"extras": ""
+},
+{
+"id": "energetico-monster-pipeline-473ml",
+"nome": "Energético Monster Pipeline 473ml",
+"medida": "",
+"extras": ""
+},
+{
+"id": "energetico-monster-ultra-473ml",
+"nome": "Energético Monster Ultra 473ml",
+"medida": "",
+"extras": ""
+},
+{
+"id": "farinha-amarela-valioso-1kg",
+"nome": "Farinha Amarela Valioso 1kg",
+"medida": "",
+"extras": ""
+},
+{
+"id": "farinha-brejeira-branca-1kg",
+"nome": "Farinha Brejeira Branca 1kg",
+"medida": "",
+"extras": ""
+},
+{
+"id": "farinha-de-trigo-dona-maria-1kg",
+"nome": "Farinha de Trigo Dona Maria 1kg",
+"medida": "",
+"extras": ""
+},
+{
+"id": "feijao-dona-de-1kg-2-pacotes",
+"nome": "Feijão Dona de 1kg",
+"medida": "",
+"extras": "carioca"
+},
+{
+"id": "feijao-dona-de-carioca-1kg",
+"nome": "Feijão Dona de Carioca 1kg",
+"medida": "",
+"extras": "carioca"
+},
+{
+"id": "figado-bovino",
+"nome": "Fígado Bovino",
+"medida": "",
+"extras": ""
+},
+{
+"id": "file-de-peito-seara-1kg",
+"nome": "Filé de Peito Seara 1kg",
+"medida": "",
+"extras": "frango"
+},
+{
+"id": "file-de-peito-seara-bandeja-1kg",
+"nome": "Filé de Peito Seara Bandeja 1kg",
+"medida": "",
+"extras": "frango"
+},
+{
+"id": "file-de-tilapia-pul-600g",
+"nome": "Filé de Tilápia pul 600g",
+"medida": "",
+"extras": ""
+},
+{
+"id": "file-de-tilapia-tabua",
+"nome": "Filé de Tilápia",
+"medida": "",
+"extras": ""
+},
+{
+"id": "flocao-de-milho-fibra-500g",
+"nome": "Flocão de Milho Fibra 500g",
+"medida": "",
+"extras": "milho cuscuz floco"
+},
+{
+"id": "flocao-dona-clara-500g",
+"nome": "Flocão Dona Clara 500g",
+"medida": "",
+"extras": "milho cuscuz floco"
+},
+{
+"id": "fralda-babysec-mega",
+"nome": "Fralda Babysec Mega",
+"medida": "",
+"extras": ""
+},
+{
+"id": "fralda-scooby-doo-jumbinho",
+"nome": "Fralda Scooby doo Jumbinho",
+"medida": "",
+"extras": ""
+},
+{
+"id": "frango-temperado-aurora",
+"nome": "Frango Temperado Aurora",
+"medida": "",
+"extras": ""
+},
+{
+"id": "frango-temperado-nobre-cappone",
+"nome": "Frango Temperado Nobre Cappone",
+"medida": "",
+"extras": ""
+},
+{
+"id": "galinha-congelada-tijuca",
+"nome": "Galinha Congelada Tijuca",
+"medida": "",
+"extras": ""
+},
+{
+"id": "gin-tanqueray-750ml",
+"nome": "Gin Tanqueray 750ml",
+"medida": "",
+"extras": ""
+},
+{
+"id": "goiaba",
+"nome": "Goiaba",
+"medida": "",
+"extras": ""
+},
+{
+"id": "goma-natural-fresca-1kg",
+"nome": "Goma Natural Fresca 1kg",
+"medida": "",
+"extras": "*tapioca"
+},
+{
+"id": "hidratante-paixao-200ml",
+"nome": "Hidratante Paixão 200ml",
+"medida": "",
+"extras": ""
+},
+{
+"id": "kit-laborene-rosa-mosqueta-e-morango",
+"nome": "Kit Laborene Rosa Mosqueta e Morango",
+"medida": "",
+"extras": ""
+},
+{
+"id": "laranja",
+"nome": "Laranja",
+"medida": "",
+"extras": ""
+},
+{
+"id": "leite-betania-1l-3-caixas",
+"nome": "Leite Betânia 1l",
+"medida": "",
+"extras": "caixa"
+},
+{
+"id": "leite-betania-integral-1l",
+"nome": "Leite Betânia Integral 1l",
+"medida": "",
+"extras": "caixa"
+},
+{
+"id": "leite-condensado-itambe-395g",
+"nome": "Leite Condensado Itambé 395g",
+"medida": "",
+"extras": ""
+},
+{
+"id": "leite-condensado-piracanjuba-395g",
+"nome": "Leite Condensado Piracanjuba 395g",
+"medida": "",
+"extras": ""
+},
+{
+"id": "limpador-casa-perfume-500ml",
+"nome": "Limpador Casa Perfume 500ml",
+"medida": "",
+"extras": "*multiuso"
+},
+{
+"id": "linguica-mista-gostosinha-700g",
+"nome": "Linguiça Mista Gostosinha 700g",
+"medida": "",
+"extras": ""
+},
+{
+"id": "linguica-suina-aurora",
+"nome": "Linguiça Suína Aurora",
+"medida": "",
+"extras": ""
+},
+{
+"id": "linguica-suina-seara",
+"nome": "Linguiça Suína Seara",
+"medida": "",
+"extras": ""
+},
+{
+"id": "maca-nacional",
+"nome": "Maçã Nacional",
+"medida": "",
+"extras": ""
+},
+{
+"id": "macarrao-bonsabor-espaguete-400g",
+"nome": "Macarrão Bonsabor Espaguete 400g",
+"medida": "",
+"extras": ""
+},
+{
+"id": "macarrao-coracao-nordestino-400g",
+"nome": "Macarrão Coração Nordestino 400g",
+"medida": "",
+"extras": ""
+},
+{
+"id": "macarrao-espaguete-gostoso-400g",
+"nome": "Macarrão Espaguete Gostoso 400g",
+"medida": "",
+"extras": ""
+},
+{
+"id": "macarrao-instantaneo-nissin-galinha-caipira-74g",
+"nome": "Macarrão Instantâneo Nissin Galinha Caipira 74g",
+"medida": "",
+"extras": "*miojo"
+},
+{
+"id": "macarrao-parafuso-coracao-nordestino-300g",
+"nome": "Macarrão Parafuso Coração Nordestino 300g",
+"medida": "",
+"extras": ""
+},
+{
+"id": "maionese-hellmanns-200g",
+"nome": "Maionese Hellmann's 200g",
+"medida": "",
+"extras": ""
+},
+{
+"id": "maionese-liza-tradicional-196g-sache",
+"nome": "Maionese Liza Tradicional 196g Sachê",
+"medida": "",
+"extras": ""
+},
+{
+"id": "mamao",
+"nome": "Mamão",
+"medida": "",
+"extras": ""
+},
+{
+"id": "mao-de-vaca",
+"nome": "Mão de Vaca",
+"medida": "",
+"extras": ""
+},
+{
+"id": "margarina-puro-sabor-500g",
+"nome": "Margarina Puro Sabor 500g",
+"medida": "",
+"extras": "cremosa"
+},
+{
+"id": "massa-p-lasanha-fortaleza-500g",
+"nome": "Massa p Lasanha Fortaleza 500g",
+"medida": "",
+"extras": "*macarrão"
+},
+{
+"id": "melao-amarelo",
+"nome": "Melão Amarelo",
+"medida": "",
+"extras": ""
+},
+{
+"id": "melao-japones",
+"nome": "Melão Japonês",
+"medida": "",
+"extras": ""
+},
+{
+"id": "milho-verde-predilecta-240g-sache",
+"nome": "Milho Verde Predilecta 240g Sachê",
+"medida": "",
+"extras": "conserva"
+},
+{
+"id": "milho-verde-predilecta-sache",
+"nome": "Milho Verde Predilecta Sachê",
+"medida": "",
+"extras": "conserva"
+},
+{
+"id": "mistura-lactea-triangulo-395g",
+"nome": "Mistura Láctea Triângulo 395g",
+"medida": "",
+"extras": "condensada"
+},
+{
+"id": "moela-de-frango-cancao-1kg",
+"nome": "Moela de Frango Canção 1kg",
+"medida": "",
+"extras": ""
+},
+{
+"id": "moela-de-frango-tijuca-bandeja-1kg",
+"nome": "Moela de Frango Tijuca Bandeja 1kg",
+"medida": "",
+"extras": ""
+},
+{
+"id": "nescau-prontinho-180ml-3-unidades",
+"nome": "Nescau Prontinho 180ml",
+"medida": "",
+"extras": "*achocolatado"
+},
+{
+"id": "oleo-de-soja-abc-900ml",
+"nome": "Óleo de Soja abc 900ml",
+"medida": "",
+"extras": ""
+},
+{
+"id": "oleo-de-soja-vitaliv-900ml",
+"nome": "Óleo de Soja Vitaliv 900ml",
+"medida": "",
+"extras": ""
+},
+{
+"id": "oleo-soja-liza-900ml",
+"nome": "Óleo Soja Liza 900ml",
+"medida": "",
+"extras": "de"
+},
+{
+"id": "paleta-bovina",
+"nome": "Paleta Bovina",
+"medida": "",
+"extras": ""
+},
+{
+"id": "panettone-bauducco-chocolate-400g",
+"nome": "Panettone Bauducco Chocolate 400g",
+"medida": "",
+"extras": ""
+},
+{
+"id": "panettone-bauducco-frutas-400g",
+"nome": "Panettone Bauducco Frutas 400g",
+"medida": "",
+"extras": ""
+},
+{
+"id": "panettone-tommy-400g",
+"nome": "Panettone Tommy 400g",
+"medida": "",
+"extras": ""
+},
+{
+"id": "panettone-tommy-frutas-e-chocolate-400g",
+"nome": "Panettone Tommy Frutas e Chocolate 400g",
+"medida": "",
+"extras": ""
+},
+{
+"id": "papel-higienico-floral-30m",
+"nome": "Papel Higiênico Floral 30m",
+"medida": "",
+"extras": "folha"
+},
+{
+"id": "patinho-bovino",
+"nome": "Patinho Bovino",
+"medida": "",
+"extras": ""
+},
+{
+"id": "peito-de-frango-real",
+"nome": "Peito de Frango Real",
+"medida": "",
+"extras": ""
+},
+{
+"id": "peito-de-frango-real-pacote",
+"nome": "Peito de Frango Real Pacote",
+"medida": "",
+"extras": ""
+},
+{
+"id": "peito-de-frango-tijuca-bandeja-1kg",
+"nome": "Peito de Frango Tijuca Bandeja 1kg",
+"medida": "",
+"extras": ""
+},
+{
+"id": "pepino",
+"nome": "Pepino",
+"medida": "",
+"extras": ""
+},
+{
+"id": "pernil-aurora",
+"nome": "Pernil Aurora",
+"medida": "",
+"extras": ""
+},
+{
+"id": "pernil-seara-com-osso",
+"nome": "Pernil Seara com Osso",
+"medida": "",
+"extras": ""
+},
+{
+"id": "peru-perdigao-chester",
+"nome": "Peru Perdigão Chester",
+"medida": "",
+"extras": "*chester"
+},
+{
+"id": "peru-seara",
+"nome": "Peru Seara",
+"medida": "",
+"extras": ""
+},
+{
+"id": "pimenta-de-cheiro",
+"nome": "Pimenta de Cheiro",
+"medida": "",
+"extras": ""
+},
+{
+"id": "pimentao",
+"nome": "Pimentão",
+"medida": "",
+"extras": ""
+},
+{
+"id": "redwave-2l-melancia",
+"nome": "Redwave 2l Melancia",
+"medida": "",
+"extras": ""
+},
+{
+"id": "redwave-2l-tradicional",
+"nome": "Redwave 2l Tradicional",
+"medida": "",
+"extras": ""
+},
+{
+"id": "sabao-assim-em-po-400g-sache",
+"nome": "Sabão Assim em pó 400g Sachê",
+"medida": "",
+"extras": "pó"
+},
+{
+"id": "sabao-po-minuano-caixa-800g",
+"nome": "Sabão pó Minuano Caixa 800g",
+"medida": "",
+"extras": ""
+},
+{
+"id": "sabao-po-minuano-sache",
+"nome": "Sabão pó Minuano Sachê",
+"medida": "",
+"extras": ""
+},
+{
+"id": "sabao-retiro-coco-450g",
+"nome": "Sabão Retiro Coco 450g",
+"medida": "",
+"extras": ""
+},
+{
+"id": "sabonete-even-85g",
+"nome": "Sabonete Even 85g",
+"medida": "",
+"extras": ""
+},
+{
+"id": "sabonete-even-85g-4-barras",
+"nome": "Sabonete Even 85g",
+"medida": "",
+"extras": ""
+},
+{
+"id": "sabonete-gipsy-80g",
+"nome": "Sabonete Gipsy 80g",
+"medida": "",
+"extras": ""
+},
+{
+"id": "sabonete-intimo-cia-da-natureza-200ml",
+"nome": "Sabonete Íntimo cia da Natureza 200ml",
+"medida": "",
+"extras": ""
+},
+{
+"id": "sabonete-liquido-alyne-1l",
+"nome": "Sabonete Líquido Alyne 1l",
+"medida": "",
+"extras": ""
+},
+{
+"id": "salame-fatiado-perdigao-100g",
+"nome": "Salame Fatiado Perdigão 100g",
+"medida": "",
+"extras": ""
+},
+{
+"id": "salame-perdigao-ouro-100g",
+"nome": "Salame Perdigão Ouro 100g",
+"medida": "",
+"extras": ""
+},
+{
+"id": "smirnoff-ice-275ml-raspberry",
+"nome": "Smirnoff ice 275ml Raspberry",
+"medida": "",
+"extras": ""
+},
+{
+"id": "smirnoff-ice-275ml-tropical",
+"nome": "Smirnoff ice 275ml Tropical",
+"medida": "",
+"extras": ""
+},
+{
+"id": "tomate",
+"nome": "Tomate",
+"medida": "",
+"extras": ""
+},
+{
+"id": "uva-passas",
+"nome": "Uva Passas",
+"medida": "",
+"extras": ""
+},
+{
+"id": "uva-passas-tigela",
+"nome": "Uva Passas Tigela",
+"medida": "",
+"extras": ""
+},
+{
+"id": "uva-verde",
+"nome": "Uva Verde",
+"medida": "",
+"extras": ""
+},
+{
+"id": "uva-verde-500g",
+"nome": "Uva Verde 500g",
+"medida": "",
+"extras": ""
+},
+{
+"id": "uva-vitoria-preta-bandeja",
+"nome": "Uva Vitória Preta Bandeja",
+"medida": "",
+"extras": ""
+},
+{
+"id": "vinho-campestre-da-serra-900ml",
+"nome": "Vinho Campestre da Serra 900ml",
+"medida": "",
+"extras": ""
+},
+{
+"id": "vinho-pergola-tinto-suave-1l",
+"nome": "Vinho Pergola Tinto Suave 1l",
+"medida": "",
+"extras": ""
+},
+{
+"id": "vinho-quinta-do-morgado-750ml",
+"nome": "Vinho Quinta do Morgado 750ml",
+"medida": "",
+"extras": ""
+},
+{
+"id": "vinho-sao-braz-900ml",
+"nome": "Vinho são Braz 900ml",
+"medida": "",
+"extras": ""
+},
+{
+"id": "vodka-orloff-1l",
+"nome": "Vodka Orloff 1l",
+"medida": "",
+"extras": ""
+},
+{
+"id": "vodka-slova-970ml",
+"nome": "Vodka Slova 970ml",
+"medida": "",
+"extras": ""
+},
+{
+"id": "whisky-black-white-1l",
+"nome": "Whisky Black White 1l",
+"medida": "",
+"extras": ""
+},
+{
+"id": "whisky-black-white-700ml",
+"nome": "Whisky Black White 700ml",
+"medida": "",
+"extras": ""
+},
+{
+"id": "whisky-cavalo-branco-1l",
+"nome": "Whisky Cavalo Branco 1l",
+"medida": "",
+"extras": ""
+},
+{
+"id": "whisky-old-parr-12-anos-750ml",
+"nome": "Whisky old Parr 12 Anos 750ml",
+"medida": "",
+"extras": ""
+},
+{
+"id": "whisky-passport-1l",
+"nome": "Whisky Passport 1l",
+"medida": "",
+"extras": ""
+},
+{
+"id": "whisky-passport-selection-1l",
+"nome": "Whisky Passport Selection 1l",
+"medida": "",
+"extras": ""
+},
+{
+"id": "whisky-red-label-1l",
+"nome": "Whisky red Label 1l",
+"medida": "",
+"extras": ""
+},
+{
+"id": "ypioca-empalhada-965ml",
+"nome": "Ypióca Empalhada 965ml",
+"medida": "",
+"extras": ""
+},
+{
+"id": "ypioca-ouro-965ml",
+"nome": "Ypióca Ouro 965ml",
+"medida": "",
+"extras": ""
+}
+]

@@ -1,0 +1,3 @@
+servidor/dados/
+servidor/chave-*.txt
+__pycache__/

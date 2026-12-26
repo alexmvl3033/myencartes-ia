@@ -1,0 +1,6 @@
+anthropic
+openai
+certifi
+numpy
+scipy
+pillow
