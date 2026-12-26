@@ -1,0 +1,4 @@
+# Projeto encartes supermercado (ideia 2026-12-26)
+Site especialista em encartes para supermercados/mercantins, parecido com Edita Aí mas tudo pelo site (não WhatsApp): interface chamativa focada em supermercado, tráfego pago em vídeos para gerência de mercantis, encarte quase imediato após aprovação, personalizado, cliente pode mandar modelo e o tema muda por temporada/data comemorativa (Natal, Ano Novo, Carnaval, Dia das Crianças...). Assinatura mensal R$ 600–800 (mais barato que um designer), teste grátis de 2 dias, pagamento cartão ou Pix. Cadastro + painel administrativo: cliente escolhe encarte de 12, 24 ou 48 produtos, manda lista com nome e preço, o editor (Claude/skills de encarte) faz a arte, cliente pode mandar foto de produto específico para substituição imediata, e após aprovação gera automaticamente um story por produto na identidade visual do encarte.
+
+Nome escolhido 2026-12-26: MyEncartes.ia
