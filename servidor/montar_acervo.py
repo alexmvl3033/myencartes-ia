@@ -8,7 +8,7 @@ from scipy import ndimage
 
 ORIGEM = Path(sys.argv[1] if __name__ == "__main__" and len(sys.argv) > 1 else r"D:\IMAGENS\ATACAREJO ANDRESA\ACERVO ENCARTES")
 DESTINO = Path(__file__).parent / "acervo"
-FORA = re.compile(r"^(personagem|cabecalho)|^(kit-laborene-sabonete-hidratante|molho-de-tomate-tambau-300g-sache|vinho-quinta-do-morgado-suave-750ml|panettone-bauducco-chocottone-400g|frutas-cristalizadas|smirnoff.*original)$|-[123]$")
+FORA = re.compile(r"^(personagem|cabecalho)|^(kit-laborene-sabonete-hidratante|vinho-quinta-do-morgado-suave-750ml|panettone-bauducco-chocottone-400g|smirnoff.*original)$|-[123]$")
 ACENTOS = dict(p.split(":") for p in """acucar:açúcar agua:água sanitaria:sanitária feijao:feijão cafe:café oleo:óleo macarrao:macarrão sabao:sabão
 po:pó flocao:flocão maca:maçã mamao:mamão melao:melão limao:limão pimentao:pimentão figado:fígado acem:acém linguica:linguiça suina:suína file:filé tilapia:tilápia
 lactea:láctea triangulo:triângulo mao:mão cachaca:cachaça energetico:energético higienico:higiênico japones:japonês liquido:líquido intimo:íntimo panelaco:panelaço
@@ -19,7 +19,7 @@ pilao:Pilão ype:Ypê tambau:Tambaú ecocucar:Ecoçúcar coracao:Coração vacuo
 EXTRAS = {"feijao-dona-de": "carioca", "cerveja": "lata", "flocao": "milho cuscuz floco", "goma-natural": "*tapioca", "sabao-assim": "pó", "cream-cracker": "*biscoito", "nescau": "*achocolatado",
           "agua-sanitaria": "*candida", "massa-p-lasanha": "*macarrão", "oleo-soja": "de", "caixa-bombom": "*bombom *chocolate", "coxa-sobrecoxa": "frango", "coxinha-da-asa": "frango", "mistura-lactea": "condensada",
           "file-de-peito": "frango", "empanado": "frango *nuggets", "macarrao-instantaneo": "*miojo", "papel-higienico": "folha", "leite-betania": "caixa", "biscoito-sortido": "bolacha", "peru-perdigao-chester": "*chester",
-          "margarina": "cremosa", "limpador": "*multiuso", "carne-de-hamburguer": "*hamburguer", "milho-verde": "conserva"}
+          "margarina": "cremosa", "limpador": "*multiuso", "carne-de-hamburguer": "*hamburguer", "milho-verde": "conserva", "frutas-cristalizadas": "*fruta cristalizada"}
 MEDIDAS = {"arroz-seu-arroz-parboilizado": "1kg", "acucar-coruripe-cristal": "1kg"}
 
 
@@ -48,7 +48,7 @@ def limpar(im, fino=False):
 def preparar(f):
     if f.suffix.lower() not in (".png", ".jpg", ".jpeg", ".webp"): return None
     slug = re.sub(r"-(foto-usuario|c12)$", "", re.sub(r"-sem-fundo$", "", f.stem))
-    if FORA.search(slug): return None
+    if FORA.search(slug) or slug == "molho-de-tomate-tambau-300g-sache" and f.parent.name == "recortes": return None  # esse recorte é um prato, não o sachê
     with Image.open(f) as im: return None if max(im.size) < 290 else (slug, limpar(im))
 
 

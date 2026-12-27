@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>Painel — MyEncartes.ia</title>
+<meta name="robots" content="noindex"><title>Painel — My.Encartes</title>
 <style>
 *{margin:0;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
 [hidden]{display:none!important}
@@ -20,7 +20,7 @@ h1{font-size:clamp(28px,4.5vw,42px)}
 #lista li{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:20px 22px;border-radius:18px;background:#0b1428;border:1px solid #1e3a5f}
 #lista b{font-size:18px}#lista span{display:block;color:#cbd5e1;margin-top:5px;font-size:15px}#lista em{font-style:normal;color:#7dd3fc;font-weight:700;text-align:right}
 #vazio{color:#cbd5e1;margin-top:16px}
-dialog{margin:auto;width:min(540px,93vw);max-height:92vh;overflow:auto;border:2px solid #1e3a5f;border-radius:24px;background:#0b1220;color:#fff;padding:30px}
+dialog{margin:auto;width:min(540px,93vw);max-height:92vh;overflow:hidden auto;border:2px solid #1e3a5f;border-radius:24px;background:#0b1220;color:#fff;padding:30px}
 dialog::backdrop{background:rgba(0,0,0,.75)}dialog p{color:#cbd5e1;line-height:1.5;margin-top:10px}
 label{display:block;font-weight:700;margin:16px 0 6px}
 input,select,textarea{width:100%;padding:13px;border-radius:12px;border:1px solid #475569;background:#05070d;color:#fff;font-size:16px}textarea{min-height:140px;resize:vertical}
@@ -35,8 +35,8 @@ input,select,textarea{width:100%;padding:13px;border-radius:12px;border:1px soli
 #fotLista .btn{padding:11px 16px;font-size:14px;width:auto}#fotLista .voltar{padding:6px 10px 6px 0;font-size:14px}
 @media(max-width:560px){#fotLista li{grid-template-columns:76px 1fr}#fotLista .btn{grid-column:2;justify-self:start}}
 #premium{text-align:center;border-color:#38bdf8;box-shadow:0 0 70px rgba(56,189,248,.45)}#premium h2{font-size:28px;line-height:1.2}
-#premium svg{width:62px;height:62px;margin-bottom:12px;color:#38bdf8}
-#premium.semana .btn{display:none}#pagTeste{color:#fde68a;font-weight:700}#pagErro,#gerErro{color:#fca5a5;font-weight:700}#pagErro:empty,#gerErro:empty{margin:0}#pagValor{font-size:18px;color:#fff}#pagEspera{text-align:center}#pagEspera .btn{display:block;margin-top:18px;text-decoration:none}
+#premium svg:not(.fechar-janela *){width:62px;height:62px;margin-bottom:12px;color:#38bdf8}
+#premium.cheio .btn,#premium.cheio #preOpcoes p{display:none}#preOpcoes p{margin:10px 0 0;font-weight:700;color:#fff}#preOpcoes p b{color:#facc15}#preOpcoes small{display:block;font-size:14px;font-weight:600;margin-top:3px}#pagTeste{color:#fde68a;font-weight:700}#pagErro,#gerErro{color:#fca5a5;font-weight:700}#pagErro:empty,#gerErro:empty{margin:0}#pagValor{font-size:18px;color:#fff}#pagEspera{text-align:center}#pagEspera .btn{display:block;margin-top:18px;text-decoration:none}
 .voltar{background:none;border:0;color:#cbd5e1;font-size:16px;padding:12px;cursor:pointer;text-decoration:underline}
 @media(max-width:560px){.dupla{grid-template-columns:1fr}#lista li{align-items:flex-start;flex-direction:column}#lista em{text-align:left}header .marca{font-size:24px}main .btn{width:100%}}
 #arte *{transition:none!important}
@@ -58,6 +58,11 @@ input,select,textarea{width:100%;padding:13px;border-radius:12px;border:1px soli
 #a-info .rua{font-weight:700;font-size:19px}
 .perfil{display:flex;flex-wrap:wrap;align-items:center;gap:20px;margin:0 0 38px;padding:22px 28px;border:1px solid #1e3a5f;border-radius:24px;background:#0b1428}
 .perfil>div{flex:1 1 240px;min-width:0;overflow-wrap:anywhere}.perfil h2{font-size:20px}.perfil p{color:#cbd5e1;line-height:1.5;margin-top:5px;white-space:pre-line}
+.premium{display:flex;align-items:center;justify-content:center;gap:12px;border-color:#facc15!important;color:#fde68a!important}.premium small{display:block;font-size:13px;font-weight:600;color:#cbd5e1;margin-top:2px}.coroa{flex:none;width:26px;height:26px;fill:#facc15}
+[hidden].premium{display:none}
+#temaPrevia{display:block;width:100%;aspect-ratio:27/10;object-fit:cover;border-radius:14px;margin-top:16px}
+.visual{display:grid;grid-template-columns:repeat(3,1fr);gap:0 12px;margin-bottom:14px}.visual label{margin:0 0 5px;font-size:14px}.visual select{padding:10px}#visIA{grid-column:1/-1;margin-top:12px;padding:11px 16px;font-size:15px}#visErro{grid-column:1/-1;color:#fca5a5;font-weight:700}#visErro:empty{display:none}#marcaDica{display:flex;align-items:center;gap:8px;grid-column:1/-1}#marcaDica i{width:22px;height:22px;border-radius:50%;border:2px solid #fff}
+@media(max-width:560px){.visual{grid-template-columns:1fr 1fr}}
 .perfil img,#logoPrevia{width:92px;height:92px;object-fit:contain;border-radius:16px;background:#10305a;padding:8px}
 .logo-campo{display:flex;gap:14px;align-items:center}.dica{font-size:14px;margin:6px 0 0}
 fieldset{border:0;padding:0;margin-top:16px}legend{font-weight:700;margin-bottom:8px}
@@ -69,8 +74,8 @@ fieldset{border:0;padding:0;margin-top:16px}legend{font-weight:700;margin-bottom
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Baloo+2:wght@800&family=Montserrat:wght@700;800;900&family=Open+Sans:wght@800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="editor.css"></head><body>
-<header><a class="marca" href="index.html" aria-label="MyEncartes.ia, voltar ao site">My<span class="encartes">Encartes</span><span class="ia">.ia</span></a><span id="mercado"></span><button class="voltar" id="sair" type="button">Sair</button></header>
+<link rel="stylesheet" href="editor.css"><link rel="stylesheet" href="visual.css"><link rel="stylesheet" href="janelas.css"></head><body>
+<header><a class="marca" href="index.html" aria-label="My.Encartes, voltar ao site">My<span class="ponto"><svg class="estrela" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 2C56 34 66 44 98 50C66 56 56 66 50 98C44 66 34 56 2 50C34 44 44 34 50 2Z" fill="currentColor"/></svg></span><span class="encartes">Encartes</span></a><span id="mercado"></span><button class="voltar" id="sair" type="button">Sair</button></header>
 <main>
 <h1>Seus encartes</h1>
 <section class="uso" aria-label="Seus encartes disponíveis"><div><strong id="usados"></strong><span id="usadosTexto"></span><div class="vagas" id="vagas" aria-hidden="true"></div></div><div><strong id="prazo"></strong><span id="prazoTexto"></span></div><button class="btn" id="novo" type="button">Criar encarte</button></section>
@@ -81,10 +86,11 @@ fieldset{border:0;padding:0;margin-top:16px}legend{font-weight:700;margin-bottom
 <dialog id="pedido" aria-labelledby="pedTitulo"><form id="form" novalidate>
 <h2 id="pedTitulo"></h2>
 <label for="nome">Nome do encarte</label><input id="nome" maxlength="80" placeholder="Ofertas do fim de semana">
+<img id="temaPrevia" alt="Prévia do tema escolhido">
 <div class="dupla"><div><label for="tema">Tema</label><select id="tema"></select></div>
 <div><label for="qtd">Tamanho</label><select id="qtd"><option value="12">12 produtos</option><option value="24">24 produtos</option><option value="48" id="qtd48">48 produtos (plano Completo)</option></select></div>
 <div><label for="cor">Cor</label><select id="cor"></select></div>
-<div><label for="letra">Letra</label><select id="letra"><option>Moderna</option><option>Impacto</option><option>Divertida</option></select></div></div>
+<div><label for="letra">Letra</label><select id="letra"><option>Moderna</option><option>Impacto</option><option>Divertida</option></select></div></div><p class="dica" id="marcaDica"></p>
 <div class="dupla"><div><label for="de">Ofertas válidas de</label><input id="de" type="date"></div><div><label for="ate">Até</label><input id="ate" type="date"></div></div>
 <label for="produtos">Produtos e preços, um por linha</label><textarea id="produtos" maxlength="6000" placeholder="Arroz 1kg 3,99&#10;Açúcar 1kg 3,19"></textarea>
 <p id="erro" role="alert"></p>
@@ -105,14 +111,14 @@ fieldset{border:0;padding:0;margin-top:16px}legend{font-weight:700;margin-bottom
 <dialog id="premium" aria-labelledby="preTitulo">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.500" width="16" height="11" rx="2.500"/><path d="M8 10.500V7a4 4 0 0 1 8 0v3.500M12 15v2.500"/></svg>
 <h2 id="preTitulo"></h2><p id="preTexto"></p>
-<div class="acoes"><button class="btn" type="button" data-assinar="Completo">Completo: 5 por semana, R$ 800/mês</button><button class="btn vazado" type="button" data-assinar="Essencial">Essencial: 3 por semana, R$ 600/mês</button><button class="voltar" type="button" data-fechar>Agora não</button></div>
+<div class="acoes" id="preOpcoes"><p>Mensal</p><button class="btn" type="button" data-assinar="Completo">Completo: R$ 800 por mês<small>20 encartes por mês</small></button><button class="btn vazado" type="button" data-assinar="Essencial">Essencial: R$ 600 por mês<small>12 encartes por mês</small></button><p>Anual, com <b>1 mês de brinde</b></p><button class="btn" type="button" data-assinar="Completo anual">Completo anual: R$ 8.800<small>20 encartes por mês. Paga 11 meses, usa 12</small></button><button class="btn vazado" type="button" data-assinar="Essencial anual">Essencial anual: R$ 6.600<small>12 encartes por mês. Paga 11 meses, usa 12</small></button><button class="voltar" type="button" data-fechar>Agora não</button></div>
 </dialog>
 <dialog id="pagar" aria-labelledby="pagTitulo">
 <h2 id="pagTitulo" tabindex="-1"></h2><p id="pagTeste" hidden>Ambiente de teste: nenhum dinheiro de verdade é cobrado.</p>
 <form id="pagForm" novalidate><p id="pagValor"></p>
 <fieldset><legend>Como você quer pagar?</legend><div class="opcoes"><label><input type="radio" name="forma" value="cartao">Cartão de crédito</label><label><input type="radio" name="forma" value="pix">Pix</label></div></fieldset><p class="dica" id="pagDica"></p>
 <label for="pagDoc">CPF ou CNPJ de quem vai pagar</label><input id="pagDoc" maxlength="20" autocomplete="off" placeholder="00.000.000/0000-00">
-<p class="dica">O pagamento é feito na página do Asaas, o serviço que cobra por nós. O número do cartão não passa pelo MyEncartes.ia. A assinatura renova todo mês e você pode cancelar aqui no painel.</p>
+<p class="dica">O pagamento é feito na página do Asaas, o serviço que cobra por nós. O número do cartão não passa pelo My.Encartes. A assinatura renova <span id="pagRenova"></span> e você pode cancelar aqui no painel.</p>
 <p id="pagErro" role="alert"></p>
 <div class="acoes"><button class="btn" type="submit">Continuar para o pagamento</button><button class="voltar" id="pagTrocar" type="button">Escolher outro plano</button><button class="voltar" type="button" data-fechar>Agora não</button></div></form>
 <div id="pagEspera" hidden><p id="pagInfo"></p><a class="btn" id="pagLink" target="_blank" rel="noopener">Abrir página de pagamento</a><p id="pagStatus" role="status"></p>
@@ -130,21 +136,23 @@ fieldset{border:0;padding:0;margin-top:16px}legend{font-weight:700;margin-bottom
 <path d="M160 188Q222 114 340 84" fill="none" stroke="#6f9dc4" stroke-width="31" stroke-linecap="round"/><path d="M160 185Q222 111 340 81" fill="none" stroke="url(#g2)" stroke-width="27" stroke-linecap="round"/>
 <g fill="#38bdf8"><circle cx="172" cy="170" r="6"/><circle cx="203" cy="141" r="6"/><circle cx="240" cy="117" r="6"/><circle cx="282" cy="99" r="6"/><circle cx="326" cy="85" r="6"/></g>
 <g stroke="#fff" stroke-width="7" stroke-linecap="round"><path d="M168 6l-26-20M168 6l-34 2M168 6l-24 24M168 6l-4-34M168 6l22-24"/></g><circle cx="168" cy="6" r="15" fill="#7dd3fc" stroke="#fff" stroke-width="4"/></svg></div>
+<div id="a-marca"></div>
 <div id="a-data" class="p on"><span></span></div>
 <div id="grade"></div>
-<div id="a-rodape" class="p on"><div id="a-logo"></div><div id="a-info"></div><div id="a-feito">Encarte feito no<br>MyEncartes.ia<small id="a-teste">Período de teste grátis</small></div></div>
-</div></div><p id="verAviso" role="status"></p><div class="acoes"><button class="btn" id="baixar" type="button">Baixar encarte</button><button class="btn vazado" id="abrirFotos" type="button">Colocar fotos dos produtos</button><button class="btn vazado" id="compartilhar" type="button" hidden>Compartilhar no WhatsApp ou Instagram</button><button class="voltar" type="button" data-fechar>Fechar</button></div></dialog>
+<div id="a-rodape" class="p on"><div id="a-logo"></div><div id="a-info"></div><div id="a-feito">Encarte feito no<br>My.Encartes<small id="a-teste">Período de teste grátis</small></div></div>
+</div></div><div class="visual"><div><label for="visTema">Tema</label><select id="visTema"></select></div><div><label for="visCor">Cor</label><select id="visCor"></select></div><div><label for="visFundo">Fundo</label><select id="visFundo"></select></div><button class="btn vazado" id="visIA" type="button">Criar fundo exclusivo com a IA</button><p id="visErro" role="alert"></p></div><p id="verAviso" role="status"></p><div class="acoes"><button class="btn" id="baixar" type="button">Baixar encarte</button><button class="btn vazado" id="abrirFotos" type="button">Colocar fotos dos produtos</button><button class="btn vazado" id="compartilhar" type="button" hidden>Compartilhar no WhatsApp ou Instagram</button><button class="voltar" type="button" data-fechar>Fechar</button></div></dialog>
 <dialog id="fotos" aria-labelledby="fotTitulo"><h2 id="fotTitulo">Fotos dos produtos</h2>
 <p>As fotos do nosso acervo entram sozinhas. Você pode trocar qualquer uma pela sua. Ela fica guardada para os próximos encartes.</p>
-<p class="nota">Foto boa que você enviar também entra no nosso acervo e pode aparecer para outros mercados.</p>
 <p id="fotStatus" role="status"></p><button class="btn vazado" id="fotIA" type="button" hidden>Buscar com a IA o que falta</button>
 <p id="fotErro" role="alert"></p><ul id="fotLista"></ul><input id="fotArquivo" type="file" accept="image/png,image/jpeg,image/webp" hidden>
 <div class="acoes"><button class="btn" type="button" data-fechar>Ver como ficou</button></div></dialog>
 <dialog id="escolher" aria-labelledby="escTitulo"><h2 id="escTitulo">Escolher do acervo</h2><p id="escPara"></p><label for="escFiltro">Procurar</label><input id="escFiltro" placeholder="Arroz"><div id="escLista"></div>
 <div class="acoes"><button class="voltar" type="button" data-fechar>Voltar</button></div></dialog>
 <script src="temas.js"></script>
+<script src="visual.js"></script>
 <script src="baixar.js"></script>
 <script src="fotos.js"></script>
+<script src="janelas.js"></script>
 <script>
 (async()=>{
 // O servidor confere o limite e o prazo; aqui é só para mostrar.
@@ -159,10 +167,10 @@ function mostrar(){
  const f=t.perfil;$("mercado").textContent=f?f.nome:t.mercado;
  $("cartaoNome").textContent=f?f.nome:"Complete o perfil do seu mercado";$("editarPerfil").textContent=f?"Editar perfil":"Criar perfil";
  $("cartaoDados").textContent=f?[f.endereco,"WhatsApp "+fone(f.zap)+(f.tel?", contato "+fone(f.tel):""),f.delivery?"Faz delivery":"Não faz delivery"].join("\n"):"Nome, endereço, logotipo, WhatsApp e delivery entram sozinhos no rodapé dos encartes.";
- $("cartaoLogo").hidden=!(f&&f.logo);if(f&&f.logo)$("cartaoLogo").src=f.logo;$("usados").textContent=`${Math.min(n,limite)} de ${limite}`;$("usadosTexto").textContent=plano?"encartes desta semana":"encartes do teste grátis";
- $("vagas").replaceChildren(...Array.from({length:limite},(_,i)=>{const v=document.createElement("i");v.className=i<n?"cheia":"";return v;}));
+ $("cartaoLogo").hidden=!(f&&f.logo);if(f&&f.logo)$("cartaoLogo").src=f.logo;const livre=!!plano&&plano.forma==="cortesia";$("usados").textContent=livre?"Sem limite":`${Math.min(n,limite)} de ${limite}`;$("usadosTexto").textContent=livre?"de encartes no mês":plano?"encartes deste mês":"encartes do teste grátis";
+ $("vagas").replaceChildren(...Array.from({length:livre?0:limite},(_,i)=>{const v=document.createElement("i");v.className=i<n?"cheia":"";return v;}));
  $("prazo").textContent=r<=0?"Encerrado":h>24?"2 dias":h===1?"1 hora":h+" horas";$("prazoTexto").textContent=r<=0?"seu teste grátis acabou":"para terminar o teste";
- if(plano){$("prazo").textContent=plano.nome;$("prazoTexto").textContent="seu plano. Toda segunda-feira a contagem recomeça";}
+ if(plano){$("prazo").textContent=plano.nome;$("prazoTexto").textContent=livre?"seu plano, liberado para testes":"seu plano. Toda segunda-feira a contagem recomeça";}
  $("novo").textContent=plano||(r>0&&n<LIMITE)?"Criar encarte":"Assinar plano premium";
  mostrarPlano();$("vazio").hidden=t.pedidos.length>0;
  $("lista").replaceChildren(...t.pedidos.map(p=>{const li=document.createElement("li"),d=document.createElement("div"),b=document.createElement("b"),s=document.createElement("span"),e=document.createElement("button");b.textContent=p.nome;s.textContent=`${p.itens.length} produtos, ${p.tema}, de ${curta(p.de)} até ${curta(p.ate)}`;e.type="button";e.className="btn vazado";e.textContent="Ver encarte";e.onclick=()=>verEncarte(p);d.append(b,s);li.append(d,e);return li;}));
@@ -220,7 +228,7 @@ function rodape(){
 }
 const limpo=x=>x.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 const encolher=(el,larg,t)=>{el.style.fontSize=t+"px";const w=el.offsetWidth;if(w>larg)el.style.fontSize=t*larg/w+"px";};
-const partes=x=>{const m=x.match(/^(.*?)[\s:–-]*(?:R\$\s*)?(\d+)[.,](\d{2})$/);return{nome:m[1].toUpperCase(),reais:m[2],cent:m[3]};};
+const partes=x=>{const m=x.match(/^(.*?)[\s:–—-]*(?:R\$\s*)?(\d+)[.,](\d{2})$/);return{nome:m[1].toUpperCase(),reais:m[2],cent:m[3]};};
 const chaveFoto=nome=>limpo(nome).replace(/[^a-z0-9]+/g," ").trim();
 // o servidor já deixou aqui a foto do cliente, a do acervo ou a achada pela IA
 const fotoDe=nome=>{const src=t.fotos[chaveFoto(nome)];return src?{src,sua:src.startsWith("data:"),ia:src.startsWith("achadas/"),nome:t.nomes[src]||""}:null;};
@@ -236,7 +244,7 @@ async function buscarIA(){
  let parou="";const outro=async()=>{ // três de cada vez
   for(let n;(n=falta.shift())&&!parou;){
    const k=chaveFoto(n);buscando.set(k,"A IA está procurando…");listarFotos();
-   try{novoEstado(await servidor("buscar-foto",{nome:n}));buscando.delete(k);}catch(e){if([503,429,401].includes(e.codigo))parou=e.message;buscando.set(k,e.message);}
+   try{novoEstado(await servidor("buscar-foto",{nome:n}));buscando.delete(k);}catch(e){if([503,429,402,401].includes(e.codigo))parou=e.message;buscando.set(k,e.message);}
    if(atual===p)listarFotos();
   }
  };
@@ -244,9 +252,9 @@ async function buscarIA(){
  if(parou){for(const [k,v] of buscando)if(v.endsWith("…"))buscando.delete(k);$("fotErro").textContent=parou;}
  listarFotos();
 }
-$("fotIA").onclick=buscarIA;
+$("fotIA").onclick=()=>{if(t.assinatura.atual)buscarIA();else verPlanos();};
 function listarFotos(){
- const falta=semFoto().length;$("fotIA").hidden=!falta||fila||!t.ia;$("fotStatus").textContent=falta?`${falta===1?"Falta a foto de 1 produto":`Faltam as fotos de ${falta} produtos`}${fila?". A IA está procurando…":t.ia?".":". A busca com a IA ainda não foi ligada: escolha do acervo ou envie a sua."}`:"Todos os produtos têm foto.";
+ const falta=semFoto().length,pago=!!t.assinatura.atual;$("fotIA").hidden=!falta||fila||!t.ia;if(pago){$("fotIA").classList.remove("premium");$("fotIA").textContent="Buscar com a IA o que falta";}else soAssinante($("fotIA"),"Buscar com a IA o que falta");$("fotStatus").textContent=falta?`${falta===1?"Falta a foto de 1 produto":`Faltam as fotos de ${falta} produtos`}${fila?". A IA está procurando…":t.ia&&pago?".":". Escolha do acervo ou envie a sua."}`:"Todos os produtos têm foto.";
  const vistos=new Set(),L=$("fotLista"),rolagem=$("fotos").scrollTop;
  L.replaceChildren(...atual.itens.map(x=>partes(x).nome).filter(n=>{const k=chaveFoto(n);return !vistos.has(k)&&vistos.add(k);}).map(nome=>{
   const k=chaveFoto(nome),f=fotoDe(nome),v=versoes.get(k),li=document.createElement("li"),mini=document.createElement("div"),meio=document.createElement("div"),b=document.createElement("b"),s=document.createElement("small"),bt=document.createElement("button");
@@ -278,10 +286,10 @@ async function abrirAcervo(nome){
 const doTeste=()=>t.pedidos.filter(p=>!p.plano).length,dinheiro=v=>v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"}),FORMA={cartao:"cartão",pix:"Pix"};
 function mostrarPlano(){
  const {atual:a,pagar:p,ja_teve}=t.assinatura;
- $("plaNome").textContent=a?`Plano ${a.nome}`:p?`Plano ${p.nome}: falta o pagamento`:ja_teve?"Seu plano não está ativo":"Você está no teste grátis";
- const falta=p&&(p.primeira?`Falta pagar ${dinheiro(p.valor)} no ${FORMA[p.forma]} para ativar o plano ${p.nome}.`:p.atrasada?`O pagamento de ${dinheiro(p.valor)} venceu em ${curta(p.vence)}. Pague para não perder o plano.`:`O próximo Pix, de ${dinheiro(p.valor)}, vence em ${curta(p.vence)}.`);
- $("plaTexto").textContent=[a&&(a.cancelada?`Assinatura cancelada. Você usa até ${curta(a.ate)}.`:`Pago até ${curta(a.ate)}. ${a.forma==="cartao"?"O cartão é cobrado sozinho todo mês.":"A cada mês aparece aqui um Pix novo para pagar."}`),falta,!a&&!p&&"Assine para fazer encartes novos toda semana."].filter(Boolean).join("\n");
- $("plaBotao").hidden=!!a&&!p&&!a.cancelada;$("plaBotao").textContent=p?"Pagar agora":a||ja_teve?"Assinar de novo":"Assinar plano premium";
+ $("plaNome").textContent=a?`Plano ${nomeDe(a)}`:p?`Plano ${nomeDe(p)}: falta o pagamento`:ja_teve?"Seu plano não está ativo":"Você está no teste grátis";
+ const falta=p&&(p.primeira?`Falta pagar ${dinheiro(p.valor)} no ${FORMA[p.forma]} para ativar o plano ${nomeDe(p)}.`:p.atrasada?`O pagamento de ${dinheiro(p.valor)} venceu em ${curta(p.vence)}. Pague para não perder o plano.`:`O próximo Pix, de ${dinheiro(p.valor)}, vence em ${curta(p.vence)}.`);
+ $("plaTexto").textContent=[a&&(a.forma==="cortesia"?`Acesso de testes liberado até ${curta(a.ate)}, sem cobrança.`:a.cancelada?`Assinatura cancelada. Você usa até ${curta(a.ate)}.`:`Pago até ${curta(a.ate)}. ${a.anual?a.forma==="cartao"?"O cartão renova sozinho uma vez por ano.":"Perto do fim aparece aqui o Pix para renovar.":a.forma==="cartao"?"O cartão é cobrado sozinho todo mês.":"A cada mês aparece aqui um Pix novo para pagar."}`),falta,!a&&!p&&"Assine para fazer encartes novos toda semana."].filter(Boolean).join("\n");
+ $("plaBotao").hidden=!!a&&!p&&!a.cancelada;$("plaBotao").textContent=p?"Pagar agora":a&&a.forma!=="cortesia"||!a&&ja_teve?"Assinar de novo":"Assinar plano premium";
  $("plaCancelar").hidden=!(p&&!p.primeira||a&&!a.cancelada);
 }
 function mostrarAcervo(){
@@ -300,11 +308,11 @@ $("fotArquivo").addEventListener("change",async e=>{
  listarFotos();if($("fotErro").textContent)$("fotos").scrollTop=0;
 });
 function verEncarte(p){
- atual=p;
- const arte=$("arte"),letra=LETRAS[{Impacto:"impacto",Divertida:"amiga"}[p.letra]||"moderna"],cor=CORES[p.cor.toLowerCase()]||{};
- arte.style.cssText="";for(const k in cor)arte.style.setProperty(k,cor[k]);
+ p=atual=t.pedidos.find(x=>x.id===p.id)||p;
+ const arte=$("arte"),letra=LETRAS[{Impacto:"impacto",Divertida:"amiga"}[p.letra]||"moderna"],logo=t.perfil&&t.perfil.logo||"";let vis;
+ arte.style.cssText="";
  arte.style.setProperty("--fn",letra[0]);arte.style.setProperty("--fp",letra[1]);
- $("a-texto").textContent=TEMAS[p.tema]||p.tema.toUpperCase();$("a-data").firstChild.textContent=validade(p.de,p.ate);$("a-teste").hidden=!!p.plano;rodape();
+ $("a-texto").textContent=faixaDe(p.tema);$("a-data").firstChild.textContent=validade(p.de,p.ate);$("a-teste").hidden=!!p.plano;rodape();
  const col={24:6,48:8}[p.max]||4,z=4/col;$("grade").style.cssText=`left:20px;top:${p.max===24?372:318}px;transform:scale(${z})`;
  $("grade").replaceChildren(...p.itens.map((x,i)=>{
   const {nome,reais,cent}=partes(x),c=document.createElement("div");
@@ -314,24 +322,51 @@ function verEncarte(p){
   // divide o nome em duas linhas parecidas
   const w=nome.split(/\s+/);let corte=1,melhor=1e9;for(let k=1;k<w.length;k++){const d=Math.max(w.slice(0,k).join(" ").length,w.slice(k).join(" ").length);if(d<melhor){melhor=d;corte=k;}}
   c.querySelector(".n span").textContent=w.length>1?w.slice(0,corte).join(" ")+"\n"+w.slice(corte).join(" "):nome;return c;}));
- $("ver").showModal();
- const k=Math.min((innerWidth*.96-46)/1081,(innerHeight*.92-270)/1442);
+ if(!$("ver").open)$("ver").showModal();escolhasDoVisual(p);
+ const k=Math.min((innerWidth*.96-46)/1081,Math.max(420,innerHeight*.92-300)/1442);
  $("quadro").style.width=1081*k+"px";$("quadro").style.height=1442*k+"px";arte.style.transform=`scale(${k})`;
  const caber=()=>{arte.querySelectorAll(".n span").forEach(s=>encolher(s,236,18));encolher($("a-data").firstChild,750,24);const n=$("a-logo").querySelector("span");if(n)for(let z=42;z>=14;z--){n.style.fontSize=z+"px";if(n.scrollWidth<=250&&n.offsetHeight<=80)break;}$("a-info").querySelectorAll("div").forEach(d=>{d.style.zoom=1;d.style.zoom=Math.min(1,560/d.offsetWidth);});};
  {const f=$("a-texto").parentNode;f.setAttribute("font-size",58);const w=f.getComputedTextLength();if(w>415)f.setAttribute("font-size",58*415/w);} // tema comprido cabe na faixa
- caber();$("ver").scrollTop=0;
+ caber();
  // a imagem fica pronta antes do clique, porque o celular só abre o compartilhar na hora do toque
  const minha=++pedidoAberto,sem=arte.querySelectorAll(".semfoto").length,exemplo=p.itens.some(x=>{const f=fotoDe(partes(x).nome);return f&&!f.sua;});
  const aviso=sem?`${sem===1?"1 produto está":sem+" produtos estão"} sem foto. Coloque antes de divulgar.`:exemplo?"Confira se a marca e o tamanho das fotos são os que você vende.":"Tudo pronto para divulgar.";
- arquivo=null;$("baixar").disabled=true;$("baixar").textContent="Preparando imagem…";$("compartilhar").hidden=true;$("verAviso").textContent=aviso;
+ arquivo=null;$("baixar").disabled=true;$("baixar").textContent="Preparando imagem…";$("compartilhar").hidden=true;$("verAviso").textContent=aviso;arte.style.opacity=0; // aparece já vestido com o tema
  (async()=>{
-  await document.fonts.ready;const vale=()=>minha===pedidoAberto&&$("ver").open;if(!vale())return;caber();
-  const b=await encarteEmImagem(arte,cor["--giro-cor"],vale);if(!b||!vale())return;
+  const vale=()=>minha===pedidoAberto&&$("ver").open;vis=await Visual.montar({tema:p.tema,cor:corDe(p.cor),logo,fundo:p.fundo});if(!vale())return;Visual.vestir(arte,vis,logo);
+  await Promise.all([...arte.querySelectorAll("#a-fundo,#a-titulo")].map(i=>i.decode()));arte.style.opacity=1;
+  await document.fonts.ready;if(!vale())return;caber();
+  const b=await encarteEmImagem(arte,vis.filtro,vale);if(!b||!vale())return;
   arquivo=new File([b],"encarte-"+(limpo(p.nome).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"ofertas")+".jpg",{type:"image/jpeg"});
   $("baixar").disabled=false;$("baixar").textContent="Baixar encarte";
   $("compartilhar").hidden=!(navigator.canShare&&navigator.canShare({files:[arquivo]}));
- })().catch(e=>{console.error(e);if(minha===pedidoAberto){$("baixar").textContent="Baixar encarte";$("verAviso").textContent="Não consegui gerar a imagem. Feche e abra o encarte de novo.";}});
+ })().catch(e=>{console.error(e);if(minha===pedidoAberto){arte.style.opacity=1;$("baixar").textContent="Baixar encarte";$("verAviso").textContent="Não consegui gerar a imagem. Feche e abra o encarte de novo.";}});
 }
+// trocar o visual de um encarte pronto não gasta encarte
+const temLogo=()=>!!(t.perfil&&t.perfil.logo);
+function opcoesDeCor(s){[...s.options].forEach(o=>{if(o.value===NOME_COR("marca")){o.disabled=!temLogo();o.textContent=o.value+(temLogo()?"":" (envie a logo no perfil)");}});}
+function travarProprio(s){const o=[...s.options].find(o=>o.value===PROPRIO),pago=!!t.assinatura.atual;o.disabled=!pago;o.textContent=PROPRIO+(pago?" (sua logo e suas cores)":" 👑 (apenas para assinantes)");}
+function comMarca(s,cor){if(s.value===PROPRIO&&temLogo())cor.value=NOME_COR("marca");}
+function escolhasDoVisual(p){
+ opcao($("visTema"),p.tema);travarProprio($("visTema"));$("visCor").value=NOME_COR(corDe(p.cor));opcoesDeCor($("visCor"));
+ $("visFundo").replaceChildren(new Option("Do tema",""),...t.fundos.map((f,i)=>new Option(`IA ${i+1}: ${f.tema}`,f.src)));$("visFundo").value=p.fundo||"";$("visFundo").disabled=!t.fundos.length;
+ const b=$("visIA"),n=t.fundos_restam,aqui=criando===p.id;b.hidden=!t.faz_fundo;b.disabled=!!criando||!!t.assinatura.atual&&!n;
+ b.textContent=aqui?"A IA está personalizando o seu encarte. Pode levar alguns minutos…":criando?"A IA está personalizando outro encarte…":n?`Criar outro fundo exclusivo com a IA (${n===1?"resta 1":"restam "+n} no mês)`:"Você já usou os fundos exclusivos deste mês";b.classList.remove("premium");if(!t.assinatura.atual)soAssinante(b,"Criar fundo exclusivo com a IA");
+}
+let criando=0; // encarte que a IA está personalizando
+async function mudarVisual(){
+ const p=atual;$("visErro").textContent="";
+ try{novoEstado(await servidor("visual",{id:p.id,tema:$("visTema").value,cor:$("visCor").value,fundo:$("visFundo").value}));}catch(e){$("visErro").textContent=e.message;return escolhasDoVisual(p);}
+ mostrar();atual=t.pedidos.find(x=>x.id===p.id);if($("ver").open)verEncarte(atual);
+}
+// trocar o tema volta para o cenário dele
+$("visTema").onchange=()=>{$("visFundo").value="";comMarca($("visTema"),$("visCor"));mudarVisual();};$("visCor").onchange=$("visFundo").onchange=mudarVisual;
+async function personalizar(p){
+ if(criando)return;criando=p.id;$("visErro").textContent="";if($("ver").open)escolhasDoVisual(p);let erro="";
+ try{const cores=corDe(p.cor)==="tema"&&!temLogo()?[]:corDe(p.cor)==="tema"||corDe(p.cor)==="marca"?(await Visual.coresDaLogo(t.perfil.logo)).cores:[TINTAS[corDe(p.cor)]];novoEstado(await servidor("criar-fundo",{id:p.id,cores}));}catch(e){erro=e.message;}
+ criando=0;mostrar();if($("ver").open){const x=t.pedidos.find(q=>q.id===atual.id);if(erro||x.id!==p.id)escolhasDoVisual(x);else verEncarte(x);$("visErro").textContent=erro;}
+}
+$("visIA").onclick=()=>{if(t.assinatura.atual)personalizar(atual);else{$("ver").close();verPlanos();}};
 let arquivo=null,pedidoAberto=0;
 $("baixar").onclick=()=>{
  if(!arquivo)return;const u=URL.createObjectURL(arquivo),a=document.createElement("a");a.href=u;a.download=arquivo.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
@@ -342,23 +377,23 @@ $("compartilhar").onclick=async()=>{if(!arquivo)return;try{await navigator.share
 function liberado(){
  const acabou=resta()<=0,a=t.assinatura.atual;
  if(a?a.usados<a.limite:!acabou&&doTeste()<LIMITE)return true;
- $("premium").classList.toggle("semana",!!a);
- $("preTitulo").textContent=a?`Você já fez os ${a.limite} encartes desta semana`:t.assinatura.ja_teve?"Seu plano não está ativo":acabou?"Seu teste grátis acabou":"Para fazer o 3º encarte, você precisa ser premium";
- $("preTexto").textContent=a?"Na segunda-feira a contagem recomeça e você pode criar mais.":t.assinatura.ja_teve?"Assine ou pague a mensalidade para voltar a fazer encartes.":acabou?"Os 2 dias de teste terminaram. Assine um plano para continuar fazendo encartes.":"Você já usou os 2 encartes do teste grátis. Assine um plano para continuar.";
+ $("premium").classList.toggle("cheio",!!a);
+ $("preTitulo").textContent=a?`Você já fez os ${a.limite} encartes deste mês`:t.assinatura.ja_teve?"Seu plano não está ativo":acabou?"Seu teste grátis acabou":"Para fazer o 3º encarte, você precisa ser premium";
+ $("preTexto").textContent=a?a.aviso:t.assinatura.ja_teve?"Assine ou pague a mensalidade para voltar a fazer encartes.":acabou?"Os 2 dias de teste terminaram. Assine um plano para continuar fazendo encartes.":"Você já usou os 2 encartes do teste grátis. Assine um plano para continuar.";
  $("pedido").close();$("premium").showModal();mostrar();return false;
 }
 // assinatura: escolher a forma, pagar na página do Asaas e esperar a confirmação
 let escolhido="",espera=0;
-const PRECO={Essencial:[600,3],Completo:[800,5]},parte=x=>["pagForm","pagEspera","pagPronto"].forEach(i=>$(i).hidden=i!==x);
-function verPlanos(){$("premium").classList.remove("semana");$("preTitulo").textContent="Escolha o seu plano";$("preTexto").textContent="Assinatura mensal, no cartão ou no Pix.";$("premium").showModal();}
+const PRECO={Essencial:[600,12],Completo:[800,20],"Essencial anual":[6600,12],"Completo anual":[8800,20]},ehAnual=()=>escolhido.endsWith(" anual"),nomeDe=x=>x.nome+(x.anual?" anual":""),parte=x=>["pagForm","pagEspera","pagPronto"].forEach(i=>$(i).hidden=i!==x);
+function verPlanos(){$("premium").classList.remove("cheio");$("preTitulo").textContent="Escolha o seu plano";$("preTexto").textContent="No cartão ou no Pix.";$("premium").showModal();}
 function abrirAssinar(nome){
- escolhido=nome;["premium","pagar"].forEach(i=>$(i).close());$("pagTitulo").textContent=`Assinar o plano ${nome}`;$("pagValor").textContent=`${dinheiro(PRECO[nome][0])} por mês, ${PRECO[nome][1]} encartes por semana.`;
+ escolhido=nome;["premium","pagar"].forEach(i=>$(i).close());$("pagTitulo").textContent=`Assinar o plano ${nome}`;$("pagValor").textContent=ehAnual()?`${dinheiro(PRECO[nome][0])} uma vez por ano. Você paga 11 meses e usa 12. São ${PRECO[nome][1]} encartes por mês.`:`${dinheiro(PRECO[nome][0])} por mês, ${PRECO[nome][1]} encartes por mês.`;$("pagRenova").textContent=ehAnual()?"todo ano":"todo mês";dicaDaForma();
  $("pagErro").textContent=t.assinatura.modo?"":"O pagamento ainda não foi ligado no site. Nada será cobrado.";$("pagTeste").hidden=t.assinatura.modo!=="teste";$("pagForm").querySelector("[type=submit]").disabled=!t.assinatura.modo;
  parte("pagForm");$("pagar").showModal();
 }
 function abrirPagamento(){
- const p=t.assinatura.pagar;if(!p)return verPlanos();if(!$("pagar").open)$("pagar").showModal();escolhido=p.nome;
- $("pagTitulo").textContent=`Pagar o plano ${p.nome}`;$("pagTeste").hidden=t.assinatura.modo!=="teste";$("pagInfo").textContent=`${dinheiro(p.valor)} no ${FORMA[p.forma]}. A página de pagamento abre em outra aba. Depois de pagar, volte para cá.`;
+ const p=t.assinatura.pagar;if(!p)return verPlanos();if(!$("pagar").open)$("pagar").showModal();escolhido=nomeDe(p);
+ $("pagTitulo").textContent=`Pagar o plano ${nomeDe(p)}`;$("pagTeste").hidden=t.assinatura.modo!=="teste";$("pagInfo").textContent=`${dinheiro(p.valor)} no ${FORMA[p.forma]}. A página de pagamento abre em outra aba. Depois de pagar, volte para cá.`;
  $("pagLink").hidden=!p.link;if(p.link)$("pagLink").href=p.link;$("pagStatus").textContent=p.link?"Esperando o pagamento. Assim que ele for confirmado, o plano libera sozinho.":"Preparando a cobrança…";
  $("pagMudar").hidden=!p.primeira;parte("pagEspera");esperar(JSON.stringify([p.vence,t.assinatura.atual&&t.assinatura.atual.ate]));
 }
@@ -367,13 +402,14 @@ function esperar(antes){
   if(!$("pagar").open||$("pagEspera").hidden)return;
   try{novoEstado(await servidor("conferir-plano",{}));mostrar();}catch{return esperar(antes);}
   if(!$("pagar").open||$("pagEspera").hidden)return;
-  const {pagar:p,atual:a}=t.assinatura;if(!p&&a){$("pagTitulo").textContent="Pagamento confirmado ✓";$("pagProntoTexto").textContent=`Seu plano ${a.nome} está ativo até ${curta(a.ate)}: ${a.limite} encartes por semana.`;parte("pagPronto");$("pagTitulo").focus();return;}
+  const {pagar:p,atual:a}=t.assinatura;if(!p&&a){$("pagTitulo").textContent="Pagamento confirmado ✓";$("pagProntoTexto").textContent=`Seu plano ${nomeDe(a)} está ativo até ${curta(a.ate)}: ${a.limite} encartes por mês.`;parte("pagPronto");$("pagTitulo").focus();return;}
   if(p)abrirPagamento();else $("pagar").close();
  },6000);
 }
 $("pagar").addEventListener("close",()=>clearTimeout(espera));
 document.querySelectorAll("[data-assinar]").forEach(b=>b.onclick=()=>abrirAssinar(b.dataset.assinar));
-document.querySelectorAll("[name=forma]").forEach(r=>r.onchange=()=>{$("pagDica").textContent=r.value==="pix"?"Todo mês aparece um Pix novo aqui no painel para você pagar.":"O cartão é cobrado sozinho todo mês.";});
+function dicaDaForma(){const f=document.querySelector("[name=forma]:checked");$("pagDica").textContent=!f?"":f.value==="pix"?ehAnual()?"Um Pix só, que vale por 12 meses.":"Todo mês aparece um Pix novo aqui no painel para você pagar.":ehAnual()?"O valor do ano é cobrado de uma vez no cartão. Ele renova sozinho depois de 12 meses.":"O cartão é cobrado sozinho todo mês.";}
+document.querySelectorAll("[name=forma]").forEach(r=>r.onchange=dicaDaForma);
 $("plaBotao").onclick=()=>t.assinatura.pagar?abrirPagamento():verPlanos();
 $("pagTrocar").onclick=()=>{$("pagar").close();verPlanos();};$("pagMudar").onclick=()=>{clearTimeout(espera);abrirAssinar(escolhido);};
 $("pagCriar").onclick=()=>{$("pagar").close();novo();};
@@ -382,15 +418,20 @@ $("pagForm").addEventListener("submit",async e=>{
  if(!f){$("pagErro").textContent="Escolha cartão ou Pix.";document.querySelector("[name=forma]").focus();return;}
  if(!doc){$("pagErro").textContent="Escreva o CPF ou CNPJ.";$("pagDoc").focus();return;}
  $("pagErro").textContent="";b.disabled=true;b.textContent="Criando a cobrança…";
- try{novoEstado(await servidor("assinar",{plano:escolhido,forma:f.value,doc}));$("pagDoc").value="";mostrar();if($("pagar").open)abrirPagamento();}catch(x){$("pagErro").textContent=x.message;}finally{b.disabled=false;b.textContent="Continuar para o pagamento";}
+ try{novoEstado(await servidor("assinar",{plano:escolhido.split(" ")[0],anual:ehAnual(),forma:f.value,doc}));$("pagDoc").value="";mostrar();if($("pagar").open)abrirPagamento();}catch(x){$("pagErro").textContent=x.message;}finally{b.disabled=false;b.textContent="Continuar para o pagamento";}
 });
 $("plaCancelar").onclick=()=>{const a=t.assinatura.atual;$("gerErro").textContent="";$("canTexto").textContent=a?`Não haverá novas cobranças. Você continua usando o plano ${a.nome} até ${curta(a.ate)}.`:"Não haverá novas cobranças. Os encartes que você já fez continuam no painel.";$("cancelar").showModal();};
 $("canSim").onclick=async()=>{const b=$("canSim");b.disabled=true;try{novoEstado(await servidor("cancelar-plano",{}));mostrar();$("cancelar").close();}catch(x){$("gerErro").textContent=x.message;}finally{b.disabled=false;}};
 const opcao=(s,v)=>{if(![...s.options].some(o=>o.value===v))s.add(new Option(v));s.value=v;};
-Object.keys(TEMAS).forEach(x=>$("tema").add(new Option(x)));Object.keys(CORES).forEach(x=>$("cor").add(new Option(x[0].toUpperCase()+x.slice(1))));
-const novo=()=>{if(!liberado())return;if(!t.perfil)return abrirPerfil(novo);$("form").reset();const a=t.assinatura.atual,c48=!!a&&a.nome==="Completo";$("qtd48").disabled=!c48;
- const r=rascunho.ler();if(r.tema)opcao($("tema"),r.tema);if(r.cor)$("cor").value=r.cor[0].toUpperCase()+r.cor.slice(1);if(r.qtd===24||r.qtd===48&&c48)$("qtd").value=r.qtd;if(r.lista)$("produtos").value=r.lista;if(r.tema)$("nome").value=r.tema;
- $("erro").textContent="";$("pedTitulo").textContent=a?`Encarte ${a.usados+1} de ${a.limite} da semana`:`Encarte ${doTeste()+1} de ${LIMITE} do teste`;$("pedido").showModal();$("nome").focus();};
+for(const s of ["tema","visTema"]){$(s).add(new Option(PROPRIO,PROPRIO));Object.keys(TEMAS).forEach((x,i)=>$(s).add(new Option(x,x,!i,!i)));};for(const s of ["cor","visCor"])Object.keys(CORES).forEach(x=>$(s).add(new Option(NOME_COR(x),NOME_COR(x))));
+async function verEscolha(){
+ $("temaPrevia").src=Visual.mini($("tema").value);const d=$("marcaDica");d.replaceChildren();if($("tema").value===PROPRIO&&!temLogo())d.textContent="Envie a sua logo no perfil para o encarte sair com ela e com as suas cores.";if(corDe($("cor").value)!=="marca"||!temLogo())return;
+ const {cores,propria}=await Visual.coresDaLogo(t.perfil.logo);d.replaceChildren(...cores.map(c=>{const i=document.createElement("i");i.style.background=c;return i;}),propria?"Cores tiradas da sua logo":"A sua logo não tem cor, então usamos estas");
+}
+$("cor").onchange=()=>verEscolha().catch(()=>{});$("tema").onchange=()=>{comMarca($("tema"),$("cor"));$("cor").onchange();};
+const novo=()=>{if(!liberado())return;if(!t.perfil)return abrirPerfil(novo);$("form").reset();travarProprio($("tema"));const a=t.assinatura.atual,c48=!!a&&a.nome==="Completo";$("qtd48").disabled=!c48;
+ const r=rascunho.ler();if(r.tema)opcao($("tema"),r.tema);opcoesDeCor($("cor"));if(r.cor&&(r.cor!=="marca"||temLogo()))$("cor").value=NOME_COR(r.cor);else if(a&&temLogo())$("cor").value=NOME_COR("marca");if(r.qtd===24||r.qtd===48&&c48)$("qtd").value=r.qtd;if(r.lista)$("produtos").value=r.lista;if(r.tema)$("nome").value=r.tema;
+ $("erro").textContent="";$("pedTitulo").textContent=a?a.forma==="cortesia"?"Novo encarte":`Encarte ${a.usados+1} de ${a.limite} do mês`:`Encarte ${doTeste()+1} de ${LIMITE} do teste`;$("tema").onchange();$("pedido").showModal();$("nome").focus();};
 $("novo").onclick=novo;
 document.querySelectorAll("[data-fechar]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
 $("form").addEventListener("submit",async e=>{
@@ -404,7 +445,8 @@ $("form").addEventListener("submit",async e=>{
  const b=$("form").querySelector(".btn");b.disabled=true;
  try{novoEstado(await servidor("pedido",{nome,itens,max,de,ate,tema:$("tema").value,cor:$("cor").value,letra:$("letra").value}));}catch(x){return falha("nome",x.message);}finally{b.disabled=false;}
  rascunho.limpar();$("pedido").close();mostrar();atual=t.pedidos[t.pedidos.length-1];
- if(semFoto().length){abrirFotos();if(t.ia)buscarIA();}else verEncarte(atual); // o que o acervo não tem a IA já começa a procurar
+ if(t.assinatura.atual&&t.faz_fundo&&t.fundos_restam&&atual.tema!==PROPRIO)personalizar(atual); // plano pago: cenário só dele. O Personalizado já nasce com a identidade do mercado
+ if(semFoto().length){abrirFotos();if(t.ia&&t.assinatura.atual)buscarIA();}else verEncarte(atual); // o que o acervo não tem a IA já começa a procurar
 });
 mostrar();setInterval(mostrar,60000);
 if(t.assinatura.modo&&t.assinatura.pagar)servidor("conferir-plano",{}).then(x=>{novoEstado(x);mostrar();}).catch(()=>{});

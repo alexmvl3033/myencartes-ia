@@ -1,4 +1,4 @@
-"""Servidor do MyEncartes.ia: entrega o site, guarda cadastros e pedidos e procura as fotos dos produtos."""
+"""Servidor do My.Encartes: entrega o site, guarda cadastros e pedidos e procura as fotos dos produtos."""
 import base64, calendar, hashlib, hmac, io, json, os, re, secrets, sqlite3, sys, threading, time
 from contextlib import contextmanager
 from datetime import date, datetime, timedelta, timezone
@@ -16,12 +16,15 @@ AQUI = Path(__file__).parent
 SITE, DADOS = AQUI.parent / "site", Path(os.environ.get("MYENCARTES_DADOS", AQUI / "dados"))
 PORTA = int(os.environ.get("PORT", 4175))
 LIMITE, DURACAO = 2, 2 * 86400               # teste grátis: 2 encartes em 2 dias
-BUSCAS_CLIENTE, BUSCAS_PLANO, BUSCAS_DIA = 48, 150, 150   # cada busca com a IA custa: teto no teste, por mês em um plano e por dia no site todo
-PLANOS = {"Essencial": {"valor": 600, "semana": 3, "tamanhos": (12, 24)}, "Completo": {"valor": 800, "semana": 5, "tamanhos": (12, 24, 48)}}
+BUSCAS_PLANO, BUSCAS_DIA = 150, 150   # cada busca com a IA custa: teto por mês em um plano e por dia no site todo. O teste grátis não usa IA
+FUNDOS_PLANO, FUNDOS_DIA = 30, 60   # fundos exclusivos criados pela IA, só para assinantes: a cada 30 dias e por dia no site todo
+PLANOS = {"Essencial": {"valor": 600, "mes": 12, "tamanhos": (12, 24)}, "Completo": {"valor": 800, "mes": 20, "tamanhos": (12, 24, 48)}}
+MESES_PAGOS_NO_ANO = 11   # plano anual: paga 11 meses de uma vez e usa 12
 FORMAS, TOLERANCIA = {"cartao": "CREDIT_CARD", "pix": "PIX"}, 3   # dias que o plano segue valendo depois do vencimento
 HORA = timezone(timedelta(hours=-3))         # horário de Brasília e Fortaleza
 OPCOES_PRODUTO, CONFERIR_DIA, ESPERA = 3, 200, 30   # fotos de clientes por produto; conferências da IA por dia; segundos antes de conferir
-ACHADAS, OPCOES = DADOS / "achadas", DADOS / "opcoes"; ACHADAS.mkdir(parents=True, exist_ok=True); OPCOES.mkdir(exist_ok=True)
+ACHADAS, OPCOES, FUNDOS = DADOS / "achadas", DADOS / "opcoes", DADOS / "fundos"
+for p in (ACHADAS, OPCOES, FUNDOS): p.mkdir(parents=True, exist_ok=True)
 acervo, trava, tentativas, travas = Acervo(), threading.Lock(), {}, {}
 
 
@@ -47,11 +50,13 @@ with banco() as b:
               # assinaturas: criando, aberta, cancelada (vale até o fim do que foi pago) ou fora. Datas em AAAA-MM-DD
               "contratos(id INTEGER PRIMARY KEY, cliente INTEGER, ref TEXT, plano TEXT, valor REAL, forma TEXT, assinatura TEXT, estado TEXT, pago_ate TEXT, link TEXT, vence TEXT, quando REAL, conferido REAL DEFAULT 0)",
               "achadas(chave TEXT PRIMARY KEY, arquivo TEXT, nome TEXT, origem TEXT, quando REAL)", "buscas(cliente INTEGER, quando REAL)",
+              "fundos(id INTEGER PRIMARY KEY, cliente INTEGER, tema TEXT, arquivo TEXT, quando REAL)",
               # fotos que os clientes trocaram: espera (a IA ainda vai conferir), boa (está no acervo) ou fora
               "opcoes(id INTEGER PRIMARY KEY, grupo TEXT, pedido TEXT, nome TEXT, arquivo TEXT, marca TEXT, cliente INTEGER, quando REAL, estado TEXT, tentativas INTEGER DEFAULT 0, conferida REAL)"):
         b.execute("CREATE TABLE IF NOT EXISTS " + t)
     for coluna in ("quando REAL", "plano TEXT"):  # sem plano: encarte do teste grátis
         if coluna.split()[0] not in {x["name"] for x in b.execute("PRAGMA table_info(pedidos)")}: b.execute("ALTER TABLE pedidos ADD COLUMN " + coluna)
+    if "meses" not in {x["name"] for x in b.execute("PRAGMA table_info(contratos)")}: b.execute("ALTER TABLE contratos ADD COLUMN meses INTEGER DEFAULT 1")  # 12 no plano anual
 
 
 def texto(d, campo, maximo, falta):
@@ -82,40 +87,70 @@ def estado(b, c):
     fotos = {f["chave"]: f["valor"] for f in b.execute("SELECT chave,valor FROM fotos WHERE cliente=?", (c["id"],))}
     nomes = {f"achadas/{a['arquivo']}": a["nome"] for a in b.execute("SELECT arquivo,nome FROM achadas")}
     nomes |= {f"acervo/{x['id']}.webp": x["nome"] for x in acervo.itens.values()}
-    pedidos = [json.loads(p["dados"]) | {"plano": p["plano"] or ""} for p in b.execute("SELECT dados,plano FROM pedidos WHERE cliente=? ORDER BY id", (c["id"],))]
+    pedidos = [json.loads(p["dados"]) | {"id": p["id"], "plano": p["plano"] or ""} for p in b.execute("SELECT id,dados,plano FROM pedidos WHERE cliente=? ORDER BY id", (c["id"],))]
     boas = opcoes_boas(b); nomes |= {f"opcoes/{o['arquivo']}": o["nome"] for g in boas.values() for o in g}
     opcoes = {chave(n): [f"opcoes/{o['arquivo']}" for o in boas[grupo(n)]] for p in pedidos for n in map(nome_do_item, p["itens"]) if grupo(n) in boas}
     return {"mercado": c["mercado"], "inicio": c["inicio"] * 1000, "agora": time.time() * 1000, "perfil": json.loads(c["perfil"]) if c["perfil"] else None, "ia": ia.ligada(), "assinatura": situacao(b, c),
+            "faz_fundo": ia.faz_fundo(), "fundos_restam": fundos_restam(b, c), "fundos": [{"src": f"fundos/{f['arquivo']}", "tema": f["tema"]} for f in b.execute("SELECT * FROM fundos WHERE cliente=? AND arquivo<>'' ORDER BY id", (c["id"],))],
             "pedidos": pedidos, "opcoes": opcoes, "fotos": fotos, "nomes": {v: nomes[v] for v in [*fotos.values(), *(o for l in opcoes.values() for o in l)] if v in nomes}}
+
+
+def fundos_restam(b, c):
+    if not plano_atual(b, c): return 0
+    return max(0, FUNDOS_PLANO - b.execute("SELECT COUNT(*) FROM fundos WHERE cliente=? AND quando>?", (c["id"], time.time() - 30 * 86400)).fetchone()[0])
 
 
 def hoje(): return datetime.now(HORA).date()
 
 
-def mais_um_mes(d): a, m = d.year + d.month // 12, d.month % 12 + 1; return date(a, m, min(d.day, calendar.monthrange(a, m)[1]))
+def mais_meses(d, n): a, m = divmod(d.year * 12 + d.month - 1 + n, 12); m += 1; return date(a, m, min(d.day, calendar.monthrange(a, m)[1]))
 
 
 def plano_atual(b, c):
     """O contrato pago que vale hoje, ou None."""
     vale = [x for x in b.execute("SELECT * FROM contratos WHERE cliente=? AND estado IN ('aberta','cancelada') AND pago_ate IS NOT NULL", (c["id"],))
             if hoje() <= date.fromisoformat(x["pago_ate"]) + timedelta(days=TOLERANCIA if x["estado"] == "aberta" else 0)]
-    return max(vale, key=lambda x: (x["valor"], x["pago_ate"]), default=None)
+    # vale o plano maior; quando ele acaba, volta o que ainda estiver pago
+    return max(vale, key=lambda x: (x["forma"] != "cortesia", PLANOS[x["plano"]]["valor"], x["pago_ate"]), default=None)
 
 
-def feitos_na_semana(b, c):
-    d = hoje(); segunda = datetime(d.year, d.month, d.day, tzinfo=HORA) - timedelta(days=d.weekday())
-    return b.execute("SELECT COUNT(*) FROM pedidos WHERE cliente=? AND plano<>'' AND quando>=?", (c["id"], segunda.timestamp())).fetchone()[0]
+def por_mes(contrato):
+    """Cortesia é o acesso que o dono do site libera direto no banco, com `ferramentas/cortesia.py`: sem cobrança e sem limite no mês."""
+    return 999 if contrato["forma"] == "cortesia" else PLANOS[contrato["plano"]]["mes"]
+
+
+def mes_do_plano(contrato):
+    """Início e fim do mês pago que vale hoje. Ele vira no dia do vencimento, não no dia 1º, e só depois de pago."""
+    ate, d, n = date.fromisoformat(contrato["pago_ate"]), hoje(), 1
+    def antes(n):
+        a, m = divmod(ate.year * 12 + ate.month - 1 - n, 12)
+        return date(a, m + 1, min(ate.day, calendar.monthrange(a, m + 1)[1]))
+    while antes(n) > d: n += 1      # pagou adiantado: o mês seguinte ainda não começou
+    return antes(n), antes(n - 1)
+
+
+def aviso_do_mes(contrato):
+    """O que dizer a quem já usou todos os encartes do mês."""
+    fim = mes_do_plano(contrato)[1]; ultimo = fim.isoformat() == contrato["pago_ate"]
+    if ultimo and contrato["estado"] == "cancelada": return f"Seu plano foi cancelado e vale até {fim:%d/%m}."
+    if ultimo and fim <= hoje(): return "O próximo mês do seu plano começa assim que o pagamento for confirmado."
+    return f"O próximo mês do seu plano começa em {fim:%d/%m}."
+
+
+def feitos_no_mes(b, c, contrato):
+    i = mes_do_plano(contrato)[0]
+    return b.execute("SELECT COUNT(*) FROM pedidos WHERE cliente=? AND plano<>'' AND quando>=?", (c["id"], datetime(i.year, i.month, i.day, tzinfo=HORA).timestamp())).fetchone()[0]
 
 
 def situacao(b, c):
     """O que o painel precisa saber da assinatura."""
     x, d = plano_atual(b, c), hoje()
     a = b.execute("SELECT * FROM contratos WHERE cliente=? AND estado='aberta' ORDER BY id DESC LIMIT 1", (c["id"],)).fetchone()
-    atual = x and {"nome": x["plano"], "limite": PLANOS[x["plano"]]["semana"], "usados": feitos_na_semana(b, c), "ate": x["pago_ate"], "cancelada": x["estado"] == "cancelada", "forma": x["forma"]}
+    atual = x and {"nome": x["plano"], "limite": por_mes(x), "usados": feitos_no_mes(b, c, x), "aviso": aviso_do_mes(x), "ate": x["pago_ate"], "cancelada": x["estado"] == "cancelada", "forma": x["forma"], "anual": x["meses"] == 12}
     # cobrança a pagar: a primeira, a atrasada ou o Pix dos próximos 7 dias (o cartão é cobrado sozinho)
     pagar = a and (not a["pago_ate"] or a["vence"] and (date.fromisoformat(a["vence"]) < d or a["forma"] == "pix" and date.fromisoformat(a["vence"]) <= d + timedelta(days=7)))
     return {"modo": pagamento.modo(), "atual": atual, "ja_teve": bool(b.execute("SELECT 1 FROM contratos WHERE cliente=? AND pago_ate IS NOT NULL", (c["id"],)).fetchone()),
-            "pagar": {"nome": a["plano"], "valor": a["valor"], "forma": a["forma"], "link": a["link"], "vence": a["vence"], "primeira": not a["pago_ate"], "atrasada": bool(a["vence"]) and date.fromisoformat(a["vence"]) < d} if pagar else None}
+            "pagar": {"nome": a["plano"], "valor": a["valor"], "anual": a["meses"] == 12, "forma": a["forma"], "link": a["link"], "vence": a["vence"], "primeira": not a["pago_ate"], "atrasada": bool(a["vence"]) and date.fromisoformat(a["vence"]) < d} if pagar else None}
 
 
 def conferir_contrato(n):
@@ -123,7 +158,7 @@ def conferir_contrato(n):
     with banco() as b: x = b.execute("SELECT * FROM contratos WHERE id=?", (n,)).fetchone()
     L = pagamento.cobrancas(x["assinatura"])
     pagos, abertos = [p["dueDate"] for p in L if p["status"] in pagamento.PAGO], sorted((p for p in L if p["status"] in pagamento.ABERTO), key=lambda p: p["dueDate"])
-    ate = mais_um_mes(date.fromisoformat(max(pagos))).isoformat() if pagos else None; a = abertos[0] if abertos else {}
+    ate = mais_meses(date.fromisoformat(max(pagos)), x["meses"]).isoformat() if pagos else None; a = abertos[0] if abertos else {}
     link = a.get("invoiceUrl"); link = link if isinstance(link, str) and link.startswith("https://") else None
     with banco() as b: b.execute("UPDATE contratos SET pago_ate=?, link=?, vence=?, conferido=? WHERE id=? AND estado='aberta'", (ate, link, a.get("dueDate"), time.time(), n))
     return bool(pagos or link)
@@ -145,6 +180,7 @@ def estado_novo(c):
 
 def assinar(d, c):
     nome, forma, doc = d.get("plano"), d.get("forma"), pagamento.documento(d.get("doc"))
+    anual = d.get("anual") is True
     if nome not in PLANOS or forma not in FORMAS: raise Erro("Escolha o plano e a forma de pagamento.")
     if not doc: raise Erro("Confira o CPF ou CNPJ.")
     if not pagamento.modo(): raise Erro("O pagamento ainda não foi ligado no site. Nada foi cobrado.", 503)
@@ -154,10 +190,11 @@ def assinar(d, c):
     if atual and atual["estado"] == "aberta": raise Erro(f"Você já tem o plano {atual['plano']} ativo.", 409)
     for x in abertos(c): desfazer(x)
     # quem cancelou e volta para o mesmo plano, ou um menor, só paga quando acabar o que já pagou
-    valor = PLANOS[nome]["valor"]; vence = atual["pago_ate"] if atual and valor <= atual["valor"] else hoje().isoformat()
+    valor = PLANOS[nome]["valor"]; vence = atual["pago_ate"] if atual and atual["forma"] != "cortesia" and valor <= PLANOS[atual["plano"]]["valor"] else hoje().isoformat()
+    if anual: valor *= MESES_PAGOS_NO_ANO
     ref = "myencartes-" + secrets.token_hex(12); pagador = pagamento.criar_cliente(json.loads(c["perfil"])["nome"] if c["perfil"] else c["mercado"], doc)
-    with banco() as b: n = b.execute("INSERT INTO contratos(cliente,ref,plano,valor,forma,estado,quando) VALUES(?,?,?,?,?,'criando',?)", (c["id"], ref, nome, valor, forma, time.time())).lastrowid
-    s = pagamento.criar_assinatura(pagador, FORMAS[forma], valor, vence, f"MyEncartes.ia, plano {nome}", ref)
+    with banco() as b: n = b.execute("INSERT INTO contratos(cliente,ref,plano,valor,forma,meses,estado,quando) VALUES(?,?,?,?,?,?,'criando',?)", (c["id"], ref, nome, valor, forma, 12 if anual else 1, time.time())).lastrowid
+    s = pagamento.criar_assinatura(pagador, FORMAS[forma], valor, vence, f"My.Encartes, plano {nome}{' anual' if anual else ''}", ref, anual)
     with banco() as b: b.execute("UPDATE contratos SET assinatura=?, estado='aberta', vence=? WHERE id=?", (s, vence, n))
     for _ in range(4):  # a primeira cobrança pode levar uns segundos para aparecer; depois disso o painel continua conferindo
         try:
@@ -226,14 +263,14 @@ def opcoes_boas(b):
     return r
 
 
-def achar_foto(b, nome):
-    """Primeiro a foto que os clientes escolheram para esse produto, depois o acervo, depois a que a IA já achou."""
+def achar_foto(b, nome, assinante):
+    """Primeiro a foto que os clientes escolheram para esse produto, depois o acervo e, só para assinantes, a que a IA já achou."""
     boas = opcoes_boas(b); g = grupo(nome)
     if g in boas: return f"opcoes/{max(boas[g], key=lambda o: o['usos'])['arquivo']}"  # a que mais mercados usam
     x = acervo.achar(nome, [item(f"opcoes/{o['arquivo']}", o["nome"], o["nome"]) for l in boas.values() for o in l if numeros(o["nome"]) == numeros(nome)])
     if x: return x["id"] if x["id"].startswith("opcoes/") else f"acervo/{x['id']}.webp"
-    antiga = b.execute("SELECT arquivo FROM achadas WHERE chave=?", (chave(nome),)).fetchone()
-    return antiga and f"achadas/{antiga['arquivo']}"
+    antiga = assinante and b.execute("SELECT arquivo FROM achadas WHERE chave=?", (chave(nome),)).fetchone()
+    return f"achadas/{antiga['arquivo']}" if antiga else None
 
 
 def digital(im):
@@ -299,7 +336,7 @@ def vigiar_fila():
         time.sleep(1 if fez else 15)
 
 
-def nome_do_item(x): return re.match(r"^(.*?)[\s:–-]*(?:R\$\s*)?\d+[.,]\d{2}$", x)[1].strip()
+def nome_do_item(x): return re.match(r"^(.*?)[\s:–—-]*(?:R\$\s*)?\d+[.,]\d{2}$", x)[1].strip()
 
 
 def cadastro(d, b, c):
@@ -332,10 +369,14 @@ def perfil(d, b, c):
     b.execute("UPDATE clientes SET perfil=? WHERE id=?", (json.dumps(p), c["id"]))
 
 
+def so_pago(tema, plano):
+    if tema.strip().lower() == "personalizado" and not plano: raise Erro("O tema Personalizado faz parte dos planos pagos.", 402)
+
+
 def pedido(d, b, c):
     atual = plano_atual(b, c); plano = atual["plano"] if atual else ""
     if plano:
-        if feitos_na_semana(b, c) >= PLANOS[plano]["semana"]: raise Erro(f"Você já fez os {PLANOS[plano]['semana']} encartes desta semana. Na segunda-feira libera de novo.", 402)
+        if feitos_no_mes(b, c, atual) >= por_mes(atual): raise Erro(f"Você já fez os {PLANOS[plano]['mes']} encartes deste mês. {aviso_do_mes(atual)}", 402)
     elif time.time() > c["inicio"] + DURACAO: raise Erro("Assine um plano para continuar fazendo encartes.", 402)
     elif b.execute("SELECT COUNT(*) FROM pedidos WHERE cliente=? AND COALESCE(plano,'')=''", (c["id"],)).fetchone()[0] >= LIMITE: raise Erro("Para fazer o 3º encarte, você precisa ser premium.", 402)
     itens, maximo = d.get("itens"), d.get("max")
@@ -345,13 +386,31 @@ def pedido(d, b, c):
     except (KeyError, TypeError, ValueError): raise Erro("Escolha o período de validade.") from None
     if ate < de: raise Erro("O último dia precisa ser depois do primeiro.")
     p = {"nome": texto(d, "nome", 80, "Dê um nome para o encarte."), "itens": itens, "max": maximo, "de": de.isoformat(), "ate": ate.isoformat()} | {k: texto(d, k, 60, "Escolha tema, cor e letra.") for k in ("tema", "cor", "letra")}
+    so_pago(p["tema"], atual)
     b.execute("INSERT INTO pedidos(cliente,dados,quando,plano) VALUES(?,?,?,?)", (c["id"], json.dumps(p), time.time(), plano))
     # o que ainda não tem foto recebe a do acervo ou a que a IA já achou antes
     for nome in {nome_do_item(x) for x in itens}:
         k = chave(nome)
         if b.execute("SELECT 1 FROM fotos WHERE cliente=? AND chave=?", (c["id"], k)).fetchone(): continue
-        v = achar_foto(b, nome)
+        v = achar_foto(b, nome, bool(atual))
         if v: guardar_foto(b, c, k, v)
+
+
+def meu_pedido(d, b, c):
+    p = b.execute("SELECT * FROM pedidos WHERE id=? AND cliente=?", (d["id"], c["id"])).fetchone() if type(d.get("id")) is int else None
+    if not p: raise Erro("Encarte não encontrado.", 404)
+    return json.loads(p["dados"])
+
+
+def vestir(b, id, p): b.execute("UPDATE pedidos SET dados=? WHERE id=?", (json.dumps(p), id))
+
+
+def visual(d, b, c):
+    """Troca tema, cor e fundo de um encarte que já existe. Não conta como encarte novo."""
+    p = meu_pedido(d, b, c); fundo = d.get("fundo") or ""
+    if fundo and not (isinstance(fundo, str) and b.execute("SELECT 1 FROM fundos WHERE cliente=? AND arquivo<>'' AND 'fundos/'||arquivo=?", (c["id"], fundo)).fetchone()): raise Erro("Fundo não encontrado.", 404)
+    if d.get("tema") != p["tema"] and isinstance(d.get("tema"), str): so_pago(d["tema"], plano_atual(b, c))
+    vestir(b, d["id"], p | {k: texto(d, k, 60, "Escolha tema e cor.") for k in ("tema", "cor")} | {"fundo": fundo})
 
 
 def foto(d, b, c):
@@ -365,13 +424,44 @@ def foto(d, b, c):
     if b.execute("SELECT COUNT(*) FROM fotos WHERE cliente=? AND chave<>? AND valor LIKE 'data:%'", (c["id"], k)).fetchone()[0] >= 300: raise Erro("Você chegou ao limite de fotos guardadas.")
     guardar_foto(b, c, k, v)
     if not sua: esquecer_oferta(b, c, escrito)
-    # só alimenta o acervo com produto que está em um encarte do cliente
-    elif k in meus: oferecer(b, c, escrito, v.split(",", 1)[1])
+    # só alimenta o acervo com produto que está em um encarte do cliente. No teste a foto fica só com ele, porque a conferência usa IA
+    elif k in meus and plano_atual(b, c): oferecer(b, c, escrito, v.split(",", 1)[1])
 
 
 def esquecer_oferta(b, c, nome):
     """O cliente desistiu da foto antes de ela ser conferida."""
     for o in b.execute("SELECT * FROM opcoes WHERE cliente=? AND grupo=? AND estado='espera'", (c["id"], grupo(nome))).fetchall(): apagar_opcao(b, o)
+
+
+def com_ia(faz, desligada):
+    """Os erros da IA viram um aviso que a pessoa entende."""
+    try: return faz()
+    except ia.SemIA as e: print("IA sem acesso:", e, file=sys.stderr); raise Erro(desligada, 503) from e
+    except (anthropic.RateLimitError, openai.RateLimitError) as e: raise Erro("A IA está ocupada. Tente de novo em instantes.", 503) from e
+    except (anthropic.APIStatusError, openai.APIStatusError) as e: print("IA recusou:", e.status_code, e.message, file=sys.stderr); raise Erro("A IA não respondeu agora. Tente de novo.", 502) from e
+    except (anthropic.APIConnectionError, openai.APIConnectionError, ValueError, StopIteration, KeyError, OSError) as e: print("IA falhou:", repr(e), file=sys.stderr); raise Erro("A IA não respondeu agora. Tente de novo.", 502) from e
+
+
+def criar_fundo(d, c):
+    """Um cenário só deste cliente. A vaga é reservada antes, para cliques repetidos não passarem do limite, e devolvida se a IA falhar."""
+    cores, desligada = d.get("cores") or [], "A criação de fundos com a IA ainda não foi ligada."
+    if not isinstance(cores, list) or len(cores) > 3 or not all(isinstance(x, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", x) for x in cores): raise Erro("Cores inválidas.")
+    with banco() as b:
+        p = meu_pedido(d, b, c)
+        if not ia.faz_fundo(): raise Erro(desligada, 503)
+        if not plano_atual(b, c): raise Erro("O fundo exclusivo faz parte dos planos pagos.", 402)
+        if not fundos_restam(b, c) or b.execute("SELECT COUNT(*) FROM fundos WHERE quando>?", (time.time() - 86400,)).fetchone()[0] >= FUNDOS_DIA: raise Erro("O limite de fundos com a IA foi atingido.", 429)
+        vaga = b.execute("INSERT INTO fundos(cliente,tema,arquivo,quando) VALUES(?,?,'',?)", (c["id"], p["tema"], time.time())).lastrowid
+    try:
+        im = com_ia(lambda: ia.criar_fundo(p["tema"], cores), desligada); arquivo = secrets.token_hex(8) + ".webp"; im.save(FUNDOS / arquivo, quality=88, method=3)
+    except BaseException:
+        with banco() as b: b.execute("DELETE FROM fundos WHERE id=?", (vaga,))
+        raise
+    with banco() as b:
+        b.execute("UPDATE fundos SET arquivo=? WHERE id=?", (arquivo, vaga))
+        agora = meu_pedido(d, b, c)  # o cliente pode ter mudado o encarte enquanto a IA trabalhava
+        if agora["tema"] == p["tema"]: vestir(b, d["id"], agora | {"fundo": f"fundos/{arquivo}"})
+        return estado(b, c)
 
 
 def buscar_foto(d, c):
@@ -380,18 +470,14 @@ def buscar_foto(d, c):
     with banco() as b:
         # só procura produto que está em um encarte do cliente
         if k not in {chave(nome_do_item(x)) for p in b.execute("SELECT dados FROM pedidos WHERE cliente=?", (c["id"],)) for x in json.loads(p["dados"])["itens"]}: raise Erro("Produto não encontrado.")
-        pronta = achar_foto(b, nome)
+        contrato = plano_atual(b, c); pronta = achar_foto(b, nome, bool(contrato))
         if pronta: guardar_foto(b, c, k, pronta); return estado(b, c)
+        if not contrato: raise Erro("A busca com a IA é apenas para assinantes. Escolha do acervo ou envie a sua foto.", 402)
         if not ia.ligada(): raise Erro("A busca com a IA ainda não foi ligada.", 503)
-        teto, desde = (BUSCAS_PLANO, agora - 30 * 86400) if plano_atual(b, c) else (BUSCAS_CLIENTE, 0)
-        if b.execute("SELECT COUNT(*) FROM buscas WHERE cliente=? AND quando>?", (c["id"], desde)).fetchone()[0] >= teto or b.execute("SELECT COUNT(*) FROM buscas WHERE quando>?", (agora - 86400,)).fetchone()[0] >= BUSCAS_DIA:
+        if b.execute("SELECT COUNT(*) FROM buscas WHERE cliente=? AND quando>?", (c["id"], agora - 30 * 86400)).fetchone()[0] >= BUSCAS_PLANO or b.execute("SELECT COUNT(*) FROM buscas WHERE quando>?", (agora - 86400,)).fetchone()[0] >= BUSCAS_DIA:
             raise Erro("O limite de buscas com a IA foi atingido. Envie a sua foto.", 429)
         b.execute("INSERT INTO buscas VALUES(?,?)", (c["id"], agora))
-    try: r = ia.buscar(nome, acervo)
-    except ia.SemIA as e: print("IA sem acesso:", e, file=sys.stderr); raise Erro("A busca com a IA ainda não foi ligada.", 503) from e
-    except (anthropic.RateLimitError, openai.RateLimitError) as e: raise Erro("A IA está ocupada. Tente de novo em instantes.", 503) from e
-    except (anthropic.APIStatusError, openai.APIStatusError) as e: print("IA recusou:", e.status_code, e.message, file=sys.stderr); raise Erro("A IA não respondeu agora. Tente de novo.", 502) from e
-    except (anthropic.APIConnectionError, openai.APIConnectionError, ValueError, StopIteration, KeyError) as e: print("IA falhou:", repr(e), file=sys.stderr); raise Erro("A IA não respondeu agora. Tente de novo.", 502) from e
+    r = com_ia(lambda: ia.buscar(nome, acervo), "A busca com a IA ainda não foi ligada.")
     if not r: raise Erro("Não achei uma foto confiável. Envie a sua.", 404)
     with banco() as b:
         if "acervo" in r: guardar_foto(b, c, k, f"acervo/{r['acervo']}.webp")
@@ -403,8 +489,8 @@ def buscar_foto(d, c):
         return estado(b, c)
 
 
-ABERTAS, FECHADAS = {"cadastro": cadastro, "entrar": entrar}, {"perfil": perfil, "pedido": pedido, "foto": foto}
-DEMORADAS = {"buscar-foto": buscar_foto} | {k: (lambda d, c, f=f: cobrar(f, d, c)) for k, f in {"assinar": assinar, "conferir-plano": conferir_plano, "cancelar-plano": cancelar_plano}.items()}  # fora da trava do banco
+ABERTAS, FECHADAS = {"cadastro": cadastro, "entrar": entrar}, {"perfil": perfil, "pedido": pedido, "visual": visual, "foto": foto}
+DEMORADAS = {"buscar-foto": buscar_foto, "criar-fundo": criar_fundo} | {k: (lambda d, c, f=f: cobrar(f, d, c)) for k, f in {"assinar": assinar, "conferir-plano": conferir_plano, "cancelar-plano": cancelar_plano}.items()}  # fora da trava do banco
 
 
 class Pagina(SimpleHTTPRequestHandler):
@@ -416,8 +502,8 @@ class Pagina(SimpleHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff"); self.send_header("Cache-Control", "no-cache"); super().end_headers()
 
     def translate_path(self, caminho):
-        m = re.fullmatch(r"/(acervo|achadas|opcoes)/([a-z0-9-]+\.webp)", unquote(urlsplit(caminho).path))
-        return str({"acervo": PASTA, "achadas": ACHADAS, "opcoes": OPCOES}[m[1]] / m[2]) if m else super().translate_path(caminho)
+        m = re.fullmatch(r"/(acervo|achadas|opcoes|fundos)/([a-z0-9-]+\.webp)", unquote(urlsplit(caminho).path))
+        return str({"acervo": PASTA, "achadas": ACHADAS, "opcoes": OPCOES, "fundos": FUNDOS}[m[1]] / m[2]) if m else super().translate_path(caminho)
 
     def sessao(self, b):
         t = SimpleCookie(self.headers.get("Cookie", "")).get("sessao")
@@ -466,7 +552,13 @@ class Pagina(SimpleHTTPRequestHandler):
         except Exception as e: print("Falha:", repr(e), file=sys.stderr); self.responder({"erro": "Algo deu errado. Tente de novo."}, 500)
 
 
+class Servidor(ThreadingHTTPServer):
+    allow_reuse_address = os.name != "nt"  # no Windows, reaproveitar a porta deixaria dois servidores ligados ao mesmo tempo
+
+
 if __name__ == "__main__":
-    print(f"MyEncartes.ia em http://localhost:{PORTA}, com {len(acervo.itens)} fotos no acervo", flush=True)
+    try: site = Servidor(("127.0.0.1", PORTA), Pagina)
+    except OSError: sys.exit(f"O site já está ligado: abra http://localhost:{PORTA}")
+    print(f"My.Encartes em http://localhost:{PORTA}, com {len(acervo.itens)} fotos no acervo", flush=True)
     for f in (vigiar_fila, vigiar_pagamentos): threading.Thread(target=f, daemon=True).start()
-    ThreadingHTTPServer(("127.0.0.1", PORTA), Pagina).serve_forever()
+    site.serve_forever()

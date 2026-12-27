@@ -48,8 +48,8 @@ def pedir(metodo, rota, dados=None):
 def criar_cliente(nome, doc): return pedir("POST", "/customers", {"name": nome, "cpfCnpj": doc})["id"]
 
 
-def criar_assinatura(cliente, forma, valor, vence, descricao, ref):
-    return pedir("POST", "/subscriptions", {"customer": cliente, "billingType": forma, "value": valor, "nextDueDate": vence, "cycle": "MONTHLY", "description": descricao, "externalReference": ref})["id"]
+def criar_assinatura(cliente, forma, valor, vence, descricao, ref, anual=False):
+    return pedir("POST", "/subscriptions", {"customer": cliente, "billingType": forma, "value": valor, "nextDueDate": vence, "cycle": "YEARLY" if anual else "MONTHLY", "description": descricao, "externalReference": ref})["id"]
 
 
 def achar_assinaturas(ref): return [x["id"] for x in pedir("GET", "/subscriptions?externalReference=" + quote(ref))["data"] if x.get("externalReference") == ref and not x.get("deleted")]

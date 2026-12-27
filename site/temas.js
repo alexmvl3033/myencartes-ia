@@ -1,5 +1,6 @@
 /* Usado pela página inicial e pelo painel */
-const CORES={
+const CORES={ // "tema" usa as cores do próprio tema e "marca" as da logo
+ tema:{},marca:{},
  azul:{},
  vermelho:{"--giro-cor":"hue-rotate(158deg) saturate(1.7)","--borda":"#facc15","--faixa":"#b91c1c","--etq":"linear-gradient(#ffe766,#facc15)","--etq-b":"#d99a00","--num":"#8f1010","--rodape":"linear-gradient(#dc2626,#7f1212)","--claro":"#fde047"},
  verde:{"--giro-cor":"hue-rotate(-75deg) saturate(1.2)","--borda":"#4ade80","--faixa":"#14693a","--etq":"linear-gradient(#ffe766,#facc15)","--etq-b":"#d99a00","--num":"#0b4a27","--rodape":"linear-gradient(#16843f,#0a4022)","--claro":"#fde047"},
@@ -10,23 +11,29 @@ const CORES={
 const LETRAS={moderna:["Montserrat",'"Open Sans"'],impacto:["Anton","Anton"],amiga:['"Baloo 2"','"Baloo 2"']};
 const precoHTML=(a,b)=>{ // a e b são só números
  const d=a.length>1?24:0,g=a.length>2?`;font-size:${Math.floor(165/a.length)}px;top:14px`:"";
- return `<span class="rs" style="left:${31-d}px">R$</span><span class="in" style="right:${105-d}px${g}">${a}</span><span class="ct" style="left:${123+d}px">,${b}</span><span class="un" style="left:${135+d}px">UND</span>`;
+ return `<span class="rs" style="left:${31-d}px">R$</span><span class="in" style="right:calc(100% - ${125+d}px)${g}">${a}</span><span class="ct" style="left:${123+d}px">,${b}</span><span class="un" style="left:${135+d}px">UND</span>`;
 };
-const TINTAS={azul:"#0ea5e9",vermelho:"#dc2626",verde:"#16a34a",roxo:"#9333ea",amarelo:"#facc15",laranja:"#f97316",rosa:"#ec4899"};
+const NOME_COR=c=>({tema:"Cores do tema",marca:"Cores da minha marca"})[c]||c[0].toUpperCase()+c.slice(1),corDe=nome=>Object.keys(CORES).find(c=>NOME_COR(c)===nome)||"tema";
+const TINTAS={tema:"conic-gradient(#ef4444,#facc15,#22c55e,#3b82f6,#a855f7,#ef4444)",marca:"linear-gradient(135deg,#fff 50%,#38bdf8 50%)",azul:"#0ea5e9",vermelho:"#dc2626",verde:"#16a34a",roxo:"#9333ea",amarelo:"#facc15",laranja:"#f97316",rosa:"#ec4899"};
 // tema: o que vai escrito na faixa do título
-const TEMAS={"Ofertas da semana":"DA SEMANA","Ano Novo":"DE ANO NOVO","Carnaval":"DE CARNAVAL","Páscoa":"DE PÁSCOA","Dia das Mães":"DIA DAS MÃES","São João":"DE SÃO JOÃO","Dia dos Pais":"DIA DOS PAIS","Dia das Crianças":"DIA DAS CRIANÇAS","Black Friday":"BLACK FRIDAY","Natal":"DE NATAL"};
+const TEMAS={"Ofertas da semana":"DA SEMANA",
+ "Segunda e Terça da Horta":"TUDO FRESQUINHO","Terça do Hortifruti":"FRUTAS E VERDURAS","Quarta do Hortifruti":"DIA DE FEIRA","Bebidas Geladas":"PREÇO GELADO","Festival de Bebidas":"NO FIM DE SEMANA","Ofertas da Adega":"VINHOS E DESTILADOS",
+ "Ano Novo":"DE ANO NOVO","Carnaval":"DE CARNAVAL","Dia da Mulher":"DIA DA MULHER","Dia do Consumidor":"DO CONSUMIDOR","Páscoa":"DE PÁSCOA","Dia das Mães":"DIA DAS MÃES","Dia dos Namorados":"DOS NAMORADOS","São João":"DE SÃO JOÃO","Dia dos Pais":"DIA DOS PAIS","Dia do Cliente":"DIA DO CLIENTE","Dia das Crianças":"DIA DAS CRIANÇAS","Halloween":"DE HALLOWEEN","Black Friday":"BLACK FRIDAY","Natal":"DE NATAL","Aniversário da loja":"DE ANIVERSÁRIO"};
+// o que usa IA é só dos assinantes: coroa no botão e o aviso embaixo
+const COROA='<svg class="coroa" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18.500h18v2.500H3zM2 6.500l5 4L12 3l5 7.500 5-4-2 10H4z"/></svg>',soAssinante=(b,txt)=>{b.classList.add("premium");b.innerHTML=`${COROA}<span>${txt}<small>Apenas para assinantes</small></span>`;};
+const PROPRIO="Personalizado",faixaDe=t=>t===PROPRIO?"DO SEU MERCADO":TEMAS[t]||t.toUpperCase(); // o Personalizado é só dos planos pagos
 function lerLista(texto,max){
  let itens=texto.split("\n").map(x=>x.trim()).filter(Boolean);
  // lista numerada (1. Arroz, 2. Feijão…): o número não faz parte do nome
- const n=/^(\d{1,2})\s*[.):–-]?\s+(?=\S)/;if(itens.length>1&&itens.every((x,i)=>{const m=x.match(n);return m&&+m[1]===i+1;}))itens=itens.map(x=>x.replace(n,""));
+ const n=/^(\d{1,2})\s*[.):–—-]?\s+(?=\S)/;if(itens.length>1&&itens.every((x,i)=>{const m=x.match(n);return m&&+m[1]===i+1;}))itens=itens.map(x=>x.replace(n,""));
  const ruim=itens.find(x=>!/\S.*\s(R\$\s*)?\d{1,4}[.,]\d{2}$/.test(x));
  const erro=!itens.length?"Escreva pelo menos um produto com o preço.":ruim?`Falta o preço no fim da linha: "${ruim.slice(0,40)}". Exemplo: Arroz 1kg 3,99`:itens.length>max?`A lista tem ${itens.length} produtos e o tamanho escolhido é de ${max}.`:"";
  return{itens,erro};
 }
 const rascunho={ // escolhas feitas na página inicial, até virarem pedido no painel
- ler(){try{const r=JSON.parse(localStorage.getItem("myencartes-rascunho"))||{},s={};if([12,24,48].includes(r.qtd))s.qtd=r.qtd;if(Object.hasOwn(CORES,r.cor))s.cor=r.cor;if(typeof r.tema==="string"&&r.tema)s.tema=r.tema.slice(0,60);if(typeof r.lista==="string")s.lista=r.lista;return s;}catch{return{};}},
- salvar(r){try{localStorage.setItem("myencartes-rascunho",JSON.stringify(r));}catch{}},
- limpar(){localStorage.removeItem("myencartes-rascunho");}
+ ler(){try{const r=JSON.parse(localStorage.getItem("myencartes-rascunho-2"))||{},s={};if([12,24,48].includes(r.qtd))s.qtd=r.qtd;if(Object.hasOwn(CORES,r.cor))s.cor=r.cor;if(typeof r.tema==="string"&&r.tema)s.tema=r.tema.slice(0,60);if(typeof r.lista==="string")s.lista=r.lista;return s;}catch{return{};}},
+ salvar(r){try{localStorage.setItem("myencartes-rascunho-2",JSON.stringify(r));}catch{}},
+ limpar(){localStorage.removeItem("myencartes-rascunho-2");}
 };
 // conversa com o servidor; o erro já vem escrito para a pessoa
 async function servidor(rota,dados){

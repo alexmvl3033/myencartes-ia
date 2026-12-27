@@ -7,6 +7,7 @@ import anthropic, certifi, openai
 from PIL import Image
 
 MODELO_OPENAI, MODELO_CLAUDE = "gpt-6.2-sol", "claude-opus-5-6"
+MODELO_FUNDO = "gpt-image-2.6-flare"
 PASTA = Path(__file__).parent  # as chaves ficam só no computador, fora do site e do GitHub
 Image.MAX_IMAGE_PIXELS = 40_000_000
 
@@ -68,6 +69,29 @@ def com_claude(c, sistema, partes, formato, pesquisar):
         if r.container: extra = {"container": r.container.id}
     if r.stop_reason != "end_turn": raise ValueError(f"resposta sem uso: {r.stop_reason}")
     return next(b.text for b in reversed(r.content) if b.type == "text")
+
+
+def faz_fundo():
+    """Só a OpenAI cria imagens; o Claude não."""
+    try: return isinstance(cliente(), openai.OpenAI)
+    except SemIA: return False
+
+
+def criar_fundo(tema, cores):
+    c = cliente()
+    if not isinstance(c, openai.OpenAI): raise SemIA("criar fundo precisa da chave da OpenAI")
+    if tema.strip().lower() == "personalizado": tema = "Mercado de bairro com toldo listrado e caixas de frutas frescas"
+    paleta = f"Use estas cores do mercado como base do cenário e dos enfeites: {', '.join(cores)}. " if cores else "Use as cores que combinam com o tema. "
+    try:
+        r = c.images.generate(model=MODELO_FUNDO, size="1152x1536", quality="medium", output_format="webp", output_compression=90, prompt=
+            f"Fundo vertical para a página de ofertas de um supermercado brasileiro. O tema, entre aspas, é só o nome de uma data ou campanha: \"{tema}\". {paleta}"
+            "Enfeites 3D ricos e brilhantes ligados ao tema só nas bordas, mais fortes no quinto de cima, nos cantos esquerdo e direito, e alguns nos cantos de baixo. "
+            "O centro inteiro e o meio do topo ficam lisos, em degradê suave, porque o título e os produtos vão por cima. Acabamento profissional. Sem texto, letras, números, logotipos, marcas, pessoas ou moldura.")
+    except (openai.AuthenticationError, openai.PermissionDeniedError) as e: raise SemIA(f"chave recusada: {type(e).__name__}") from e
+    except openai.RateLimitError as e:
+        if e.code == "insufficient_quota": raise SemIA("conta da OpenAI sem saldo") from e
+        raise
+    return Image.open(io.BytesIO(base64.b64decode(r.data[0].b64_json))).convert("RGB").resize((1081, 1442), Image.LANCZOS)
 
 
 def objeto(**campos): return {"type": "object", "properties": campos, "required": list(campos), "additionalProperties": False}

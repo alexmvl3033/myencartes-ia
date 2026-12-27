@@ -1,15 +1,15 @@
 /* Passos "Escolha" e "Envie a lista" da página inicial. As escolhas ficam em um rascunho que o painel continua. */
 (()=>{
-const $=id=>document.getElementById(id),escolha=$("escolha"),lista=$("lista"),r=Object.assign({qtd:12,cor:"azul",tema:"Ofertas da semana",lista:""},rascunho.ler());
+const $=id=>document.getElementById(id),escolha=$("escolha"),lista=$("lista"),r=Object.assign({qtd:12,cor:"tema",tema:"Ofertas da semana",lista:""},rascunho.ler());
 let datas=null;
 const salvar=()=>rascunho.salvar(r);
 const botao=(txt,ligado,faz)=>{const b=document.createElement("button");b.type="button";b.textContent=txt;b.setAttribute("aria-pressed",ligado);b.onclick=faz;return b;};
 function mostrar(){
  document.querySelectorAll("#escolha [data-qtd]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.qtd===r.qtd));
- $("escCores").replaceChildren(...Object.keys(CORES).map(c=>{const b=botao(c[0].toUpperCase()+c.slice(1),c===r.cor,()=>{r.cor=c;salvar();mostrar();}),i=document.createElement("i");i.style.background=TINTAS[c];b.prepend(i);return b;}));
+ $("escCores").replaceChildren(...Object.keys(CORES).map(c=>{const b=botao(NOME_COR(c),c===r.cor,()=>{r.cor=c;salvar();mostrar();}),i=document.createElement("i");i.style.background=TINTAS[c];b.prepend(i);return b;}));
  const temas=Object.keys(TEMAS);if(!temas.includes(r.tema))temas.unshift(r.tema);
- $("escTemas").replaceChildren(...temas.map(t=>botao(t,t===r.tema,()=>{r.tema=t;salvar();mostrar();})));
- $("escResumo").textContent=`${r.qtd} produtos, cor ${r.cor}, tema ${r.tema}`;
+ $("escTemas").replaceChildren(...temas.map(t=>{const b=botao(t,t===r.tema,()=>{r.tema=t;salvar();mostrar();}),i=new Image();i.src=Visual.mini(t);i.alt="";i.loading="lazy";b.prepend(i);return b;}));
+ $("escResumo").textContent=`${r.qtd} produtos, ${["tema","marca"].includes(r.cor)?NOME_COR(r.cor).toLowerCase():"cor "+r.cor}, tema ${r.tema}`;
  $("lisResumo").textContent=$("escResumo").textContent+".";
 }
 document.querySelectorAll("#escolha [data-qtd]").forEach(b=>b.onclick=()=>{r.qtd=+b.dataset.qtd;salvar();mostrar();});

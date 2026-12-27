@@ -522,6 +522,12 @@
 "extras": ""
 },
 {
+"id": "frutas-cristalizadas",
+"nome": "Frutas Cristalizadas",
+"medida": "",
+"extras": "*fruta cristalizada"
+},
+{
 "id": "galinha-congelada-tijuca",
 "nome": "Galinha Congelada Tijuca",
 "medida": "",
@@ -722,6 +728,12 @@
 {
 "id": "moela-de-frango-tijuca-bandeja-1kg",
 "nome": "Moela de Frango Tijuca Bandeja 1kg",
+"medida": "",
+"extras": ""
+},
+{
+"id": "molho-de-tomate-tambau-300g-sache",
+"nome": "Molho de Tomate Tambaú 300g Sachê",
 "medida": "",
 "extras": ""
 },

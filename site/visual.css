@@ -1,0 +1,51 @@
+/* Formatos de encarte: cada tema combina um cartão e um topo */
+#arte:not(.anonovo) #a-bola,#arte:not(.anonovo) #a-gorro{display:none}
+#arte[data-fundo=ia] #a-fundo{filter:none}
+#a-faixa text,.st-topo text{fill:var(--sob,#fff)}
+.st:not(.anonovo) .st-bola,.st:not(.anonovo) .st-gorro{display:none}
+.f-etiqueta .c .f{translate:0 52px}
+#a-marca{display:none}
+#arte.t-esq #a-marca,#arte.t-dir #a-marca{display:grid;place-items:center;top:52px;width:350px;height:176px;background:var(--placa,#fff);border:5px solid var(--borda);border-radius:30px}
+#arte.t-esq #a-marca{left:584px}#arte.t-dir #a-marca{left:147px}
+#a-marca img{width:310px;height:140px;object-fit:contain}
+#arte.t-esq #a-topo{left:100px}#arte.t-dir #a-topo{left:519px}
+
+/* vitrine: sem faixa no nome, preço de ponta a ponta */
+.f-vitrine .c .q{border-radius:14px;border-width:3px}
+.f-vitrine .c .n{background:transparent;color:var(--tinta)}
+.f-vitrine .c .v{left:3px;top:241px;width:246px;height:90px;border-width:0;border-radius:0 0 11px 11px}.f-vitrine .c .v *{translate:8px 5px}
+/* etiqueta: nome em cima, preço em pílula */
+.f-etiqueta .c .q{border-radius:30px}
+.f-etiqueta .c .n{top:4px;height:54px;border-radius:26px 26px 6px 6px}
+.f-etiqueta .c .foto{top:64px;height:170px}.f-etiqueta .c .semfoto{top:74px}
+.f-etiqueta .c .v{border-radius:42px}
+/* selo: cantos alternados */
+.f-selo .c .q{border-radius:46px 10px 46px 10px;border-width:5px}
+.f-selo .c .n{left:12px;width:228px;border-radius:25px}
+.f-selo .c .v{border-radius:36px 8px 36px 8px}
+/* reta: cantos vivos, contorno grosso */
+.f-reta .c .q{border-radius:0;border-width:5px}
+.f-reta .c .n{left:0;width:252px;border-radius:0}
+.f-reta .c .v{border-radius:0;border-width:2px}.f-reta .c .v *{translate:1px 1px}
+#arte.f-reta #a-data,#arte.f-reta #a-rodape{border-radius:0}#arte.f-vitrine #a-data{border-radius:10px}#arte.f-selo #a-data{border-radius:22px 6px 22px 6px}#arte.f-selo #a-rodape{border-radius:34px 8px 34px 8px}
+
+/* feira: nome e preço em um bloco só, como placa de banca */
+.f-feira .c .q{border:0;border-radius:26px}
+.f-feira .c .n{left:0;top:184px;width:252px;height:56px;border-radius:0}
+.f-feira .c .v{left:0;top:238px;width:252px;height:96px;border:0;border-radius:0 0 26px 26px;background:var(--faixa);color:var(--claro)}.f-feira .c .v *{translate:11px 2px}
+/* gelo: cartão gelado, nome sem faixa e preço em pílula escura */
+.f-gelo .c .q{border:4px solid #fff;border-radius:34px;background:linear-gradient(#fff,var(--gelo))}
+.f-gelo .c .n{background:transparent;color:var(--tinta)}
+.f-gelo .c .v{border:4px solid #fff;border-radius:42px;background:var(--rodape);color:#fff}.f-gelo .c .v *{translate:-1px -1px}
+.f-gelo .c .rs,.f-gelo .c .un{color:var(--claro)}
+
+/* propria: exemplo de encarte personalizado. Preço em cima, em um toldo, nome no meio e foto embaixo */
+.f-propria .c .q{border:0;border-radius:24px;background:radial-gradient(circle at 50% 236px,var(--halo,#ffe3c2) 0 86px,transparent 87px) #fff;box-shadow:0 8px 20px rgba(20,40,75,.2)}
+.f-propria .c .v{left:0;top:0;width:252px;height:82px;border:0;border-radius:24px 24px 0 0;background:var(--faixa);color:#fff}.f-propria .c .v *{translate:8px 2px}
+.f-propria .c .v::after{content:"";position:absolute;left:0;top:calc(100% - 1px);width:252px;height:15px;background:radial-gradient(circle at 50% 0,var(--faixa) 13.5px,transparent 14.3px) 0 0/28px 15px}
+.f-propria .c .rs,.f-propria .c .un{color:var(--claro)}
+.f-propria .c .n{top:99px;background:transparent;color:var(--tinta)}
+.f-propria .c .f{translate:0 141px}.f-propria .c .foto{top:152px;height:168px}
+.f-propria .c .semfoto{top:160px}
+#arte.f-propria.t-esq #a-marca{left:566px;top:36px;width:410px;height:206px;border-radius:50%;border-width:7px}.f-propria #a-marca img{width:284px;height:138px}
+.sua-logo{font-size:44px;font-weight:900;line-height:.95;letter-spacing:-.03em;text-align:center;color:var(--tinta)}.sua-logo b{display:block;color:var(--borda);font-size:49px}

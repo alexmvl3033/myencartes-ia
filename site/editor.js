@@ -7,7 +7,7 @@ const PRODUTOS=[
  ["arroz","ARROZ ACHEI\nPARB. 1KG","3,99",26.4,11,199.2,168],["acucar","AÇÚCAR ECOÇUCAR\nCRISTAL 1KG","3,19",30,11,192,168],["macarrao","MACARRÃO BONSABOR\nESPAG. 400G","1,85",10,28.1,232,150.9],["cafe","CAFÉ PURO\nA VÁCUO 250G","11,99",41.2,11,169.7,168],
  ["flocao","FLOCÃO DE MILHO\nDONA CLARA 500G","1,69",43.1,11,165.8,168],["oleo","ÓLEO DE SOJA\nLIZA 900ML","8,79",60.1,11,131.9,168],["feijao","FEIJÃO DONA DÊ\nCARIOCA 1KG","7,99",24,11,204,168],["batata","BATATA PRÉ-FRITA\nEASY CHEF 2KG","22,49",23.3,11,205.5,168],
  ["coquinho","BISC. COQUINHO\nCOELHO 300G","3,99",22.1,11,207.8,168],["sortido","BISC. SORTIDO\nDOCE COELHO 300G","3,99",19.3,11,213.4,168],["achocolatado","ACHOC. NESCAU\nPRONTINHO 180ML","1,99",15.2,11,221.5,168],["creme","CREME CULINÁRIO\nMOCOCA 200G","2,19",20.1,11,211.8,168]];
-const DATA="OFERTAS VÁLIDAS ATÉ 31 DE DEZEMBRO",FAIXA="DE ANO NOVO",SITE="myencartes.ia";
+const DATA="OFERTAS VÁLIDAS ATÉ 31 DE DEZEMBRO",FAIXA="DE ANO NOVO",SITE="my.encartes",SUA="SEU <b>MERCADO</b>";
 
 const mini=(id,src,cl="")=>{const d=document.createElement("div");d.id="m-"+id;d.className=cl;d.innerHTML=`<img src="${PASTA+src}.webp" alt="">`;midia.append(d);};
 mini("fundo","fundo","fundo");mini("titulo","titulo","capa");
@@ -32,10 +32,11 @@ function repartir(){
 function criarStories(){
  cenas=STORIES.map(id=>{
   const c=document.createElement("div"),e=document.createElement("div");c.className="story";e.className="st";
-  e.innerHTML=`<img class="st-fundo e" src="${PASTA}fundo.webp" alt=""><div class="st-topo e"><div class="st-bola"></div><img src="${PASTA}titulo.webp" alt=""></div><div class="st-cartao e"></div><div class="st-pe e"><b>My<i>Encartes</i>.ia</b></div>`;
+  e.innerHTML=`<img class="st-fundo e" src="${PASTA}fundo.webp" alt=""><div class="st-topo e"><div class="st-bola"></div><img src="${PASTA}titulo.webp" alt=""></div><div class="st-cartao e"></div><div class="st-pe e"><b>My.<i>Encartes</i></b></div>`;
   for(const q of ["#a-faixa","#a-gorro"]){const x=$(q).cloneNode(true);x.removeAttribute("id");x.removeAttribute("class");x.querySelectorAll("defs").forEach(d=>d.remove());x.querySelectorAll("#a-texto,#curva").forEach(y=>y.removeAttribute("id"));if(q==="#a-faixa")x.querySelector("textPath").textContent=FAIXA;e.querySelector(".st-topo").append(x);}
-  const k=$("#c-"+id).cloneNode(true);k.removeAttribute("id");k.removeAttribute("style");k.querySelectorAll(".p").forEach(x=>{x.classList.remove("p","on");if(!x.classList.contains("q"))x.classList.add("e");});k.querySelector(".n span").textContent="";
+  const k=$("#c-"+id).cloneNode(true);k.removeAttribute("id");k.removeAttribute("style");k.querySelectorAll(".p").forEach(x=>{x.classList.remove("p","on");if(!x.classList.contains("q"))x.classList.add("e");});k.querySelector(".n span").textContent="";e.querySelector(".st-topo>svg:last-child").classList.add("st-gorro");
   e.querySelector(".st-cartao").append(k);c.append(e);mesa.append(c);return c;});
+ if(veste)aplicar(veste);
 }
 function tirarStories(){cenas.forEach(c=>c.remove());cenas=[];}
 // câmera: null mostra a folha inteira; um número aproxima daquela altura do encarte (só em tela larga)
@@ -55,24 +56,61 @@ new ResizeObserver(ajustar).observe(mesa);ajustar();
 
 // personalização: usada pela animação e também pelo visitante, direto no painel
 const LOGO=$("#a-logo").innerHTML,barra=$("#tamanho"),marcar=(attr,v)=>document.querySelectorAll(`[data-${attr}]`).forEach(b=>{const s=b.dataset[attr]===v;b.classList.toggle("sel",s);b.setAttribute("aria-pressed",s);});
-function mudarCor(c){for(const p of Object.keys(CORES.vermelho))mesa.style.removeProperty(p);for(const p in CORES[c])mesa.style.setProperty(p,CORES[c][p]);marcar("cor",c);}
+function mudarCor(c){cor=c;marcar("cor",c);return vestir();}
+// tema e cor: a mesma roupa vale para o encarte e para os stories
+let tema="Ano Novo",cor="tema",veste=null,troca=0,sua=false;
+const faixa=()=>TEMAS[tema]||"DO SEU MERCADO";
+function escrever(svg,t){const f=svg.querySelector("text");svg.querySelector("textPath").textContent=t;f.setAttribute("font-size",58);const w=f.getComputedTextLength();if(w>415)f.setAttribute("font-size",58*415/w);}
+function rodapeLogo(){$("#a-logo").innerHTML=sua||veste&&veste.slug==="propria"?SUA:LOGO;}
+function aplicar(r){
+ const propria=r.slug==="propria",cl=`f-${r.forma}${r.slug==="anonovo"?" anonovo":""}`;
+ if(veste)for(const p in veste.vars)mesa.style.removeProperty(p);veste=r;for(const p in r.vars)mesa.style.setProperty(p,r.vars[p]);
+ arte.className=`${cl} t-${propria?"esq":"centro"}`;$("#a-fundo").src=r.fundo;$("#a-titulo").src=r.titulo;$("#a-marca").innerHTML=propria?`<div class="sua-logo">${SUA}</div>`:"";rodapeLogo();
+ if($("#a-texto").textContent&&terminado){escrever($("#a-faixa"),faixa());$("#a-data span").textContent=tema==="Ano Novo"?DATA:"OFERTAS VÁLIDAS ENQUANTO DURAREM OS ESTOQUES";}
+ cenas.forEach(c=>{c.firstChild.className="st "+cl;c.querySelector(".st-fundo").src=r.fundo;c.querySelector(".st-topo img").src=r.titulo;escrever(c.querySelector(".st-topo svg"),faixa());c.querySelector(".st-pe b").innerHTML=propria?SUA:"My.<i>Encartes</i>";});
+}
+async function vestir(suave){
+ const n=++troca,r=await Visual.montar({tema,cor});
+ await Promise.all([r.fundo,r.titulo].map(s=>{const i=new Image();i.src=s;return i.decode().catch(()=>{});})); // só troca com a arte já carregada
+ if(n!==troca)return;aplicar(r);
+ if(suave&&!matchMedia("(prefers-reduced-motion:reduce)").matches)[folha,...cenas].forEach((e,i)=>e.animate([{opacity:.15,scale:.95},{opacity:1,scale:1}],{duration:460,delay:i*70,easing:"cubic-bezier(.2,.8,.2,1)",fill:"backwards"}));
+}
+const fila=$("#temas"),NOMES=["Personalizado",...new Set(["Ano Novo","São João","Dia das Mães","Dia dos Namorados",...Object.keys(TEMAS)])];
+fila.innerHTML=NOMES.map(n=>`<button type="button" data-tema="${n}"><img src="${Visual.mini(n)}" alt="" loading="lazy">${n}</button>`).join("");
+function marcarTema(){marcar("tema",tema);$(".ed-arquivo").textContent=tema==="Personalizado"?"Encarte personalizado":"Encarte: "+tema;const b=fila.querySelector(".sel");fila.scrollTo({left:b.offsetLeft-(fila.clientWidth-b.offsetWidth)/2,behavior:"smooth"});}
+function mudarTema(t){tema=t;cor="tema";marcar("cor",cor);marcarTema();return vestir(true);}
+document.querySelectorAll("#faixa-temas .seta").forEach(b=>b.addEventListener("click",()=>fila.scrollBy({left:b.dataset.lado*fila.clientWidth*.7,behavior:"smooth"})));
 function caber(){ // nome comprido encolhe para nunca sair da faixa
  const spans=[...arte.querySelectorAll(".n span")];spans.forEach(s=>s.style.fontSize="");
  const w=spans.map(s=>s.offsetWidth);spans.forEach((s,i)=>{if(w[i]>236)s.style.fontSize=barra.value*236/w[i]+"px";});
 }
 function mudarTamanho(v){barra.value=v;mesa.style.setProperty("--t",v+"px");caber();}
 function mudarLetra(l){mesa.style.setProperty("--fn",LETRAS[l][0]);mesa.style.setProperty("--fp",LETRAS[l][1]);marcar("letra",l);caber();document.fonts.load(`800 20px ${LETRAS[l][0]}`).then(caber,()=>{});}
-function mudarLogo(sua){$("#a-logo").innerHTML=sua?"SEU <b>MERCADO</b>":LOGO;$("#logo-troca").textContent=sua?"Tirar minha logo":"Colocar minha logo";$("#logo-troca").classList.toggle("sel",sua);}
-const original=()=>{mudarCor("azul");mudarLetra("moderna");mudarTamanho(18);mudarLogo(false);};
+function mudarLogo(s){sua=s;rodapeLogo();$("#logo-troca").textContent=sua?"Tirar minha logo":"Colocar minha logo";$("#logo-troca").classList.toggle("sel",sua);}
+let terminado=false;
+const original=()=>{tema="Ano Novo";marcarTema();mudarCor("tema");mudarLetra("moderna");mudarTamanho(18);mudarLogo(false);};
 let dono=false; // o visitante assumiu o painel: a demonstração para de mexer
 $("#estilo").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;dono=true;if(b.dataset.cor)mudarCor(b.dataset.cor);else if(b.dataset.letra)mudarLetra(b.dataset.letra);else mudarLogo(!b.classList.contains("sel"));});
+fila.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;
+ if(!terminado){vez++;cursores.textContent="";original();pronto();} // clicou antes do fim da animação: mostra tudo pronto na hora
+ dono=true;$("#agente").textContent="Tema: "+b.dataset.tema;mudarTema(b.dataset.tema);
+});
 barra.addEventListener("input",()=>{dono=true;mudarTamanho(barra.value);});
 
+function pronto(){
+ terminado=true;arte.querySelectorAll("*").forEach(e=>{e.classList.remove("digitando");e.getAnimations().forEach(a=>a.cancel());});enquadrar(null);
+ arte.querySelectorAll(".p").forEach(e=>e.classList.add("on"));
+ PRODUTOS.forEach(p=>$("#c-"+p[0]+" .n span").textContent=p[1]);
+ $("#a-data span").textContent=DATA;$("#a-texto").textContent=FAIXA;$("#a-site").textContent=SITE;agente.textContent="Encarte pronto ✓";ed.classList.add("personalizar");caber();
+ tirarStories();criarStories();repartir();cenas.forEach((c,i)=>{c.querySelectorAll(".e").forEach(x=>x.classList.add("on"));c.querySelector(".n span").textContent=PRODUTOS.find(p=>p[0]===STORIES[i])[1];});agente.textContent="Encarte e stories prontos ✓";
+}
 let vez=0,mexeu=false;const PAROU=Symbol();
+addEventListener("unhandledrejection",e=>{if(e.reason===PAROU)e.preventDefault();}); // animação interrompida de propósito
 for(const e of ["wheel","touchstart","pointerdown","keydown"])addEventListener(e,()=>{mexeu=true;},{passive:true,capture:true});
 const sorte=(a,b)=>a+Math.random()*(b-a);
 function rodar(){
- mexeu=dono=false;const minha=++vez,vivo=()=>{if(minha!==vez)throw PAROU;};
+ mexeu=dono=terminado=false;const minha=++vez,vivo=()=>{if(minha!==vez)throw PAROU;};
  const espera=ms=>new Promise((ok,no)=>setTimeout(()=>minha===vez?ok():no(PAROU),ms));
  const mover=async(el,q,o)=>{vivo();const a=el.animate(q,{easing:"cubic-bezier(.2,.8,.2,1)",fill:"both",...o});await Promise.race([a.finished.catch(()=>{}),espera((o.duration||0)+(o.delay||0)+300)]);vivo();return a;};
  const lugar=el=>{const e=cursores.getBoundingClientRect(),r=el.getBoundingClientRect();return{x:r.left-e.left,y:r.top-e.top,w:r.width,h:r.height};};
@@ -136,12 +174,6 @@ function rodar(){
   await surgir(q(".v"),[{transform:"scale(1.9) rotate(-7deg)",opacity:0},{transform:"scale(.93)",opacity:1,offset:.6},{transform:"none",opacity:1}],{duration:280});
   surgir(q(".st-pe"),[{transform:"translateY(160px)"},{transform:"none"}],{duration:260});await espera(260);
  }
- function pronto(){
-  arte.querySelectorAll(".p").forEach(e=>e.classList.add("on"));
-  PRODUTOS.forEach(p=>$("#c-"+p[0]+" .n span").textContent=p[1]);
-  $("#a-data span").textContent=DATA;$("#a-texto").textContent=FAIXA;$("#a-site").textContent=SITE;agente.textContent="Encarte pronto ✓";ed.classList.add("personalizar");caber();
-  tirarStories();criarStories();repartir();cenas.forEach((c,i)=>{c.querySelectorAll(".e").forEach(x=>x.classList.add("on"));c.querySelector(".n span").textContent=PRODUTOS.find(p=>p[0]===STORIES[i])[1];});agente.textContent="Encarte e stories prontos ✓";
- }
  const camera=async y=>{enquadrar(y);if(innerWidth>720)await espera(680);};
  tirarStories();limpar();enquadrar(null);ed.classList.remove("personalizar");original();
  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return pronto();
@@ -191,7 +223,7 @@ function rodar(){
   while(feitos<PRODUTOS.length)await espera(40);prod.sair();acabou=true;await precos;
   // 4. rodapé
   ferramenta("texto");agente.textContent="Assinando o encarte…";
-  await surgir($("#a-rodape"),[{transform:"translateY(220px)"},{transform:"translateY(-10px)",offset:.7},{transform:"none"}],{duration:380});camada("Rodapé MyEncartes.ia");
+  await surgir($("#a-rodape"),[{transform:"translateY(220px)"},{transform:"translateY(-10px)",offset:.7},{transform:"none"}],{duration:380});camada("Rodapé My.Encartes");
   await digitar($("#a-site"),SITE,300);await espera(300);await camera(null);
   // 5. o cliente personaliza tudo
   await espera(500);ed.classList.add("personalizar");ferramenta("modelos");await espera(550);
@@ -225,11 +257,19 @@ function rodar(){
    for(let n=0;n<cenas.length;n++){agente.textContent=`Criando story ${n+1} de ${cenas.length}…`;await montarStory(st,n);}
    st.sair();
   }
-  agente.textContent=cenas.length?"Encarte e stories prontos ✓":"Encarte pronto ✓";ferramenta("");
+  terminado=true;agente.textContent=cenas.length?"Encarte e stories prontos ✓":"Encarte pronto ✓";ferramenta("");
   folha.animate([{boxShadow:"0 0 0 0 rgba(56,189,248,.9)"},{boxShadow:"0 0 0 26px rgba(56,189,248,0)"}],{duration:800});
-  // 7. desce sozinho até o texto, menos se a pessoa já estiver mexendo na página
-  await espera(1900);
+  // 7. o mesmo encarte em outros temas
+  const vestirTema=async t=>{agente.textContent=t==="Personalizado"?"Personalizado: um visual só do seu mercado":"Tema: "+t;await mudarTema(t);vivo();};
+  await espera(1500);for(const t of ["São João","Dia das Mães","Personalizado"])if(livre()){await vestirTema(t);await espera(2100);}
+  // 8. desce sozinho até o texto, menos se a pessoa já estiver mexendo na página
   if(!mexeu&&!document.querySelector("dialog[open]"))$("#inicio").scrollIntoView({behavior:"smooth",block:"start"});
+  // 9. continua alternando enquanto o encarte está à vista e ninguém mexeu nele
+  for(let n=NOMES.indexOf("Dia dos Namorados");livre();){
+   await espera(4200);if(!livre())return;
+   if(document.hidden||document.querySelector("dialog[open]")||ed.getBoundingClientRect().bottom<140)continue;
+   await vestirTema(NOMES[n]);n=(n+1)%NOMES.length;
+  }
  })().catch(e=>{if(e!==PAROU){console.error(e);if(minha===vez){vez++;cursores.textContent="";pronto();}}});
 }
 $("#denovo").addEventListener("click",rodar);

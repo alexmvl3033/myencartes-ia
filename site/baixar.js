@@ -22,18 +22,19 @@ return async(arte,filtro,valido)=>{
  const chapeu=await carregar("data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(svg)));
  await Promise.all([...arte.querySelectorAll("img")].map(i=>i.decode()));await document.fonts.ready;
  if(!valido())return null;
- const cv=document.createElement("canvas");cv.width=Math.round(L*S);cv.height=Math.round(A*S);
- const g=cv.getContext("2d",{willReadFrequently:true});g.scale(S,S);g.imageSmoothingQuality="high";
+ const folha=()=>{const c=document.createElement("canvas");c.width=Math.round(L*S);c.height=Math.round(A*S);const x=c.getContext("2d",{willReadFrequently:true});x.scale(S,S);x.imageSmoothingQuality="high";return [c,x];};
+ const [cv,principal]=folha();let g=principal;
  const base=arte.getBoundingClientRect(),k=base.width/L;
  const area=r=>({x:(r.left-base.left)/k,y:(r.top-base.top)/k,w:r.width/k,h:r.height/k}),lugar=el=>area(el.getBoundingClientRect());
  const foto=(el,cobrir)=>{const r=lugar(el),z=Math[cobrir?"max":"min"](r.w/el.naturalWidth,r.h/el.naturalHeight),w=el.naturalWidth*z,h=el.naturalHeight*z;g.drawImage(el,r.x+(r.w-w)/2,r.y+(r.h-h)/2,w,h);};
- const contorno=(x,y,w,h,r)=>{r=Math.max(0,Math.min(r,w/2,h/2));g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();};
+ const contorno=(x,y,w,h,raios)=>{const [a,b,c,d]=raios.map(r=>Math.max(0,Math.min(r,w/2,h/2)));g.beginPath();g.moveTo(x+a,y);g.arcTo(x+w,y,x+w,y+h,b);g.arcTo(x+w,y+h,x,y+h,c);g.arcTo(x,y+h,x,y,d);g.arcTo(x,y,x+w,y,a);g.closePath();};
  function caixa(el){
-  const c=getComputedStyle(el),r=lugar(el),z=r.w/el.offsetWidth,b=parseFloat(c.borderTopWidth)*z,raio=parseFloat(c.borderTopLeftRadius)*z;
-  const cores=c.backgroundImage.match(/rgba?\([^)]+\)/g);let f=c.backgroundColor;
+  const c=getComputedStyle(el),r=lugar(el),z=r.w/el.offsetWidth,b=parseFloat(c.borderTopWidth)*z,raio=["TopLeft","TopRight","BottomRight","BottomLeft"].map(q=>parseFloat(c[`border${q}Radius`])*z);
+  const oval=c.borderTopLeftRadius==="50%",traco=m=>{if(oval){g.beginPath();g.ellipse(r.x+r.w/2,r.y+r.h/2,r.w/2-m,r.h/2-m,0,0,7);}else contorno(r.x+m,r.y+m,r.w-2*m,r.h-2*m,raio.map(q=>q-m));};
+  const cores=c.backgroundImage.startsWith("linear")&&c.backgroundImage.match(/rgba?\([^)]+\)/g);let f=c.backgroundColor;
   if(cores){f=g.createLinearGradient(0,r.y,0,r.y+r.h);cores.forEach((x,i)=>f.addColorStop(i/(cores.length-1||1),x));}
-  contorno(r.x,r.y,r.w,r.h,raio);g.fillStyle=f;g.fill();
-  if(b){contorno(r.x+b/2,r.y+b/2,r.w-b,r.h-b,raio-b/2);g.lineWidth=b;g.strokeStyle=c.borderTopColor;g.setLineDash(c.borderTopStyle==="dashed"?[b*3,b*2]:[]);g.stroke();g.setLineDash([]);}
+  traco(0);g.fillStyle=f;g.fill();
+  if(b){traco(b/2);g.lineWidth=b;g.strokeStyle=c.borderTopColor;g.setLineDash(c.borderTopStyle==="dashed"?[b*3,b*2]:[]);g.stroke();g.setLineDash([]);}
  }
  const medida={};
  function textos(raiz){ // letra por letra, exatamente onde o navegador colocou
@@ -51,28 +52,35 @@ return async(arte,filtro,valido)=>{
   }
  }
  // camada que muda de tom com a cor escolhida: fundo, bolinha, título e chapéu
- foto(q("#a-fundo"),true);
- {const r=lugar(q("#a-bola")),cx=r.x+r.w/2,cy=r.y+r.h/2,f=g.createRadialGradient(r.x+r.w*.36,r.y+r.h*.28,0,r.x+r.w*.36,r.y+r.h*.28,r.w*.96);
+ const ms=matriz(filtro||"");
+ function tingir(){
+  if(!ms.length)return;const im=g.getImageData(0,0,cv.width,cv.height),d=im.data,lim=x=>x<0?0:x>255?255:x;
+  for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;let a=d[i],b=d[i+1],c=d[i+2];for(const m of ms){const x=lim(a*m[0]+b*m[1]+c*m[2]),y=lim(a*m[3]+b*m[4]+c*m[5]),z=lim(a*m[6]+b*m[7]+c*m[8]);a=x;b=y;c=z;}d[i]=a;d[i+1]=b;d[i+2]=c;}
+  g.putImageData(im,0,0);
+ }
+ foto(q("#a-fundo"),true);if(arte.dataset.fundo!=="ia")tingir();
+ const topo=lugar(q("#a-topo")),u=462/900,festa=arte.classList.contains("anonovo"),[camada,separada]=folha();g=separada;
+ if(festa){const r=lugar(q("#a-bola")),cx=r.x+r.w/2,cy=r.y+r.h/2,f=g.createRadialGradient(r.x+r.w*.36,r.y+r.h*.28,0,r.x+r.w*.36,r.y+r.h*.28,r.w*.96);
   [[0,"#fff"],[.45,"#e6f6ff"],[.78,"#a9dcfb"],[1,"#6dbdf0"]].forEach(x=>f.addColorStop(...x));
   g.save();g.shadowColor="rgba(56,189,248,.75)";g.shadowBlur=50*S;g.fillStyle=f;g.beginPath();g.arc(cx,cy,r.w/2,0,7);g.fill();g.restore();}
  foto(q("#a-titulo"));
- const u=462/900;g.drawImage(chapeu,310-60*u,2-60*u,1020*u,720*u);
- const ms=matriz(filtro||"");
- if(ms.length){
-  const im=g.getImageData(0,0,cv.width,cv.height),d=im.data,lim=x=>x<0?0:x>255?255:x;
-  for(let i=0;i<d.length;i+=4){let a=d[i],b=d[i+1],c=d[i+2];for(const m of ms){const x=lim(a*m[0]+b*m[1]+c*m[2]),y=lim(a*m[3]+b*m[4]+c*m[5]),z=lim(a*m[6]+b*m[7]+c*m[8]);a=x;b=y;c=z;}d[i]=a;d[i+1]=b;d[i+2]=c;}
-  g.putImageData(im,0,0);
- }
+ if(festa)g.drawImage(chapeu,topo.x-60*u,topo.y-60*u,1020*u,720*u);
+ tingir();g=principal;g.drawImage(camada,0,0,L,A);
  // texto curvo da faixa
  {const no=q("#a-texto"),c=getComputedStyle(no),ponto=t=>[(1-t)**2*225+2*t*(1-t)*450+t*t*675,(1-t)**2*497+2*t*(1-t)*477+t*t*497];
-  g.save();g.translate(310,2);g.scale(u,u);g.font=`${peso(c,900)} ${no.parentNode.getAttribute("font-size")}px ${c.fontFamily}`;g.fillStyle="#fff";g.textAlign="center";
+  g.save();g.translate(topo.x,topo.y);g.scale(u,u);g.font=`${peso(c,900)} ${no.parentNode.getAttribute("font-size")}px ${c.fontFamily}`;g.fillStyle=getComputedStyle(no.parentNode).fill;g.textAlign="center";
   const txt=no.textContent,tot=g.measureText(txt).width;
   [...txt].forEach((l,i,v)=>{const ini=g.measureText(v.slice(0,i).join("")).width,w=g.measureText(l).width,t=(450-tot/2+ini+w/2-225)/450,[x,y]=ponto(t);g.save();g.translate(x,y);g.rotate(Math.atan2(40*(2*t-1),450));g.fillText(l,0,0);g.restore();});
   g.restore();}
  g.textAlign="left";g.textBaseline="alphabetic";
+ {const m=q("#a-marca img");if(m){caixa(q("#a-marca"));foto(m);}}
  caixa(q("#a-data"));textos(q("#a-data"));
  for(const c of arte.querySelectorAll(".c")){
-  caixa(c.querySelector(".q"));const f=c.querySelector(".foto"),s=c.querySelector(".semfoto");
+  const q0=c.querySelector(".q"),r=lugar(q0),z=r.w/252,vp=arte.classList.contains("f-propria");
+  if(vp){g.save();g.shadowColor="rgba(20,40,75,.2)";g.shadowBlur=20*z*S;g.shadowOffsetY=8*z*S;}caixa(q0);
+  if(vp){g.restore();g.fillStyle=getComputedStyle(arte).getPropertyValue("--halo")||"#ffe3c2";g.beginPath();g.arc(r.x+126*z,r.y+236*z,86*z,0,7);g.fill();
+   g.fillStyle=getComputedStyle(c.querySelector(".v")).backgroundColor;for(let i=0;i<9;i++){g.beginPath();g.arc(r.x+(14+28*i)*z,r.y+81*z,13.8*z,0,Math.PI);g.fill();}} // bicos do toldo
+  const f=c.querySelector(".foto"),s=c.querySelector(".semfoto");
   if(f)foto(f);if(s){caixa(s);textos(s);}
   for(const x of [".n",".v"]){caixa(c.querySelector(x));textos(c.querySelector(x));}
  }

@@ -26,6 +26,9 @@
 .plano h3{font-size:30px}.para{color:#cbd5e1;margin-top:6px;line-height:1.45}
 .valor{font-size:72px;font-weight:900;letter-spacing:-.04em;line-height:1;margin:22px 0;color:#38bdf8;display:flex;align-items:flex-start}
 .valor small{font-size:22px;margin:8px 6px 0 0;letter-spacing:0}.valor em{align-self:flex-end;font-style:normal;font-size:17px;font-weight:400;letter-spacing:0;color:#cbd5e1;margin:0 0 8px 10px}
+.periodo{display:flex;width:fit-content;max-width:100%;margin:30px auto 0;padding:6px;gap:6px;border:2px solid #1e3a5f;border-radius:99px;background:#081022}.periodo button{border:0;border-radius:99px;padding:13px 24px;background:none;color:#cbd5e1;font:inherit;font-size:17px;font-weight:700;cursor:pointer}.periodo button[aria-pressed=true]{background:#38bdf8;color:#04121f}.periodo b{margin-left:6px;color:#facc15}.periodo [aria-pressed=true] b{color:#04121f}
+.brinde{margin:-8px 0 20px;color:#cbd5e1;line-height:1.6}.brinde b{color:#facc15}
+@media(max-width:420px){.periodo button{padding:12px 16px;font-size:16px}.periodo b{display:block;margin:0;font-size:14px}}
 .plano ul{flex:1;margin-bottom:28px}
 .plano li{position:relative;padding:9px 0 9px 34px;line-height:1.4;font-size:17px}
 .plano li::before{content:"";position:absolute;left:0;top:10px;width:21px;height:21px;border-radius:50%;background:#38bdf8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 21 21'%3E%3Cpath d='M6 10.800l3 3 6-6.500' fill='none' stroke='%2304121f' stroke-width='2.400' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
@@ -45,7 +48,6 @@
 .janela{margin:auto;width:min(640px,94vw);max-height:92vh;overflow:auto;border:2px solid #1e3a5f;border-radius:24px;background:#0b1220;color:#fff;padding:28px}
 .janela::backdrop{background:rgba(0,0,0,.75)}.janela h2{padding-right:50px;font-size:28px}.janela h3{font-size:18px;margin:24px 0 10px}.janela p{color:#cbd5e1;line-height:1.5;margin-top:8px}
 .janela :focus-visible{outline:3px solid #22d3ee;outline-offset:2px}
-.fechar{position:absolute;top:18px;right:18px;width:44px;height:44px;border:0;border-radius:50%;background:#1e293b;color:#fff;font-size:22px;cursor:pointer}
 .tamanhos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .tamanhos button,.fichas button,#datLista button{border:2px solid #1e3a5f;background:#101c36;color:#fff;border-radius:14px;cursor:pointer;font-size:16px;transition:background .2s,border-color .2s}
 .tamanhos button{padding:14px 6px;display:flex;flex-direction:column;align-items:center}.tamanhos b{font-size:36px;line-height:1.1;color:#7dd3fc}.tamanhos small{color:#cbd5e1;font-size:13px;margin-top:3px}
@@ -60,3 +62,7 @@
 @media(max-width:560px){.janela{padding:22px 18px}#datLista{grid-template-columns:1fr}.pe{flex-direction:column;align-items:stretch;text-align:center}}
 #cadSenhaCampo small{display:block;margin-top:6px;color:#cbd5e1;font-size:14px}#entErro{color:#fca5a5!important;font-weight:700}#entForm .btn{width:100%;margin-top:10px}#cadEntrar{display:block;margin:12px auto 0}
 [hidden]{display:none!important}
+
+/* temas com a prévia da arte */
+.fichas[data-fotos]{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.fichas[data-fotos] button{display:block;text-align:center;padding:0 0 9px;overflow:hidden;border-radius:14px}.fichas[data-fotos] img{display:block;width:100%;aspect-ratio:27/10;object-fit:cover;margin-bottom:8px}
+.chamada .na-hora{margin-top:16px;font-size:18px;font-weight:700;color:#7dd3fc}.teste b.na-hora{color:#7dd3fc}
