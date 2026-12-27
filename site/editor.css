@@ -1,5 +1,8 @@
 /* Marca no topo, com o mesmo brilho do Edita Aí */
 .topo-marca{text-align:center;padding:clamp(18px,3vh,34px) 4vw clamp(12px,2vh,22px);background:radial-gradient(60% 130% at 50% 0,#0b2a55 0,transparent 70%)}
+.topo-marca{position:relative}
+.ja-cliente{position:absolute;right:4vw;top:50%;transform:translateY(-50%);border:2px solid #38bdf8;border-radius:99px;padding:12px 24px;color:#e0f7ff;font-size:17px;font-weight:700;text-decoration:none;white-space:nowrap;transition:background .2s,color .2s}.ja-cliente:hover,.ja-cliente:focus-visible{background:#38bdf8;color:#04121f}
+@media(max-width:680px){.topo-marca{display:flex;align-items:center;justify-content:space-between;gap:10px}.topo-marca .marca{font-size:clamp(24px,8.2vw,52px)}.ja-cliente{position:static;transform:none;padding:12px 13px;font-size:14px}}
 .marca{display:inline-block;white-space:nowrap;font-size:clamp(40px,6.4vw,82px);font-weight:800;letter-spacing:-.045em;line-height:1.05;padding-top:.12em}
 .marca .encartes{background:linear-gradient(90deg,#38bdf8 0,#22d3ee 25%,#e0f7ff 45%,#fff 50%,#e0f7ff 55%,#0a84ff 80%,#38bdf8 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.04em;animation:marca-luz 5s linear infinite,marca-pulso 3.6s ease-in-out infinite}
 .marca .ponto{position:relative;display:inline-block;width:.2em;height:.2em;margin:0 .1em 0 .09em;border-radius:50%;background:#22d3ee;color:#7dd3fc}
