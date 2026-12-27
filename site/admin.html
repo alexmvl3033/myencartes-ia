@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Administração — My.Encartes</title>
+<link rel="stylesheet" href="editor.css"><link rel="stylesheet" href="janelas.css">
+<style>
+*{margin:0;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}[hidden]{display:none!important}
+body{background:#05070d;color:#fff}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 5vw;border-bottom:1px solid #1e293b}header .marca{font-size:30px;color:#fff;text-decoration:none}
+main{max-width:1080px;margin:0 auto;padding:36px 5vw 70px}h1{font-size:clamp(28px,4.5vw,40px)}h2{font-size:24px;margin-top:44px}
+.sub{color:#cbd5e1;margin-top:8px;line-height:1.5}
+.btn{background:#38bdf8;color:#04121f;border:0;padding:12px 20px;border-radius:99px;font-weight:800;font-size:15px;cursor:pointer;text-decoration:none;text-align:center}.btn.vazado{background:none;color:#7dd3fc;box-shadow:inset 0 0 0 2px #38bdf8}.btn:hover{background:#7dd3fc;color:#04121f}.btn:disabled{opacity:.55;cursor:wait}
+.link{background:none;border:0;color:#cbd5e1;font-size:16px;padding:12px 8px;cursor:pointer;text-decoration:underline}
+:focus-visible{outline:3px solid #22d3ee;outline-offset:2px}
+#numeros{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:26px}#numeros div{padding:20px;border:1px solid #1e3a5f;border-radius:18px;background:#0b1428;color:#cbd5e1;font-size:15px;line-height:1.4}#numeros b{display:block;color:#38bdf8;font-size:30px;margin-bottom:4px}
+.busca{display:grid;grid-template-columns:1fr 220px;gap:12px;margin-top:18px}
+label{display:block;font-weight:700;margin:0 0 6px}input,select,textarea{width:100%;padding:13px;border-radius:12px;border:1px solid #475569;background:#05070d;color:#fff;font-size:16px;color-scheme:dark}
+.lista{list-style:none;padding:0;margin-top:18px;display:grid;gap:12px}
+.lista li{display:grid;grid-template-columns:1fr auto;gap:12px 20px;align-items:center;padding:20px 22px;border:1px solid #1e3a5f;border-radius:18px;background:#0b1428}.lista li>div:first-child{min-width:0;overflow-wrap:anywhere}
+.lista b{font-size:18px}.lista span{display:block;color:#cbd5e1;font-size:15px;line-height:1.5;margin-top:4px}
+.lista .tag{display:inline-block;margin:0 0 0 10px;padding:4px 11px;border-radius:99px;font-size:13px;font-weight:700;background:#1e293b;color:#e2e8f0;vertical-align:2px}.tag[data-t=assinante]{background:#14532d;color:#bbf7d0}.tag[data-t=pagar]{background:#713f12;color:#fef08a}.tag[data-t=teste],.tag[data-t=cortesia]{background:#10305a;color:#bae6fd}
+#avisoBotao{display:inline-block;margin-top:14px}
+.botoes{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+#pedidos li{border-color:#facc15}
+#fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin-top:18px}#fotos div{padding:12px;border:1px solid #1e3a5f;border-radius:16px;background:#0b1428;font-size:14px;line-height:1.4;text-align:center;display:flex;flex-direction:column}#fotos img{width:100%;height:120px;object-fit:contain;background:#fff;border-radius:10px;margin-bottom:8px}#fotos small{color:#cbd5e1;flex:1;margin-top:4px}
+dialog{margin:auto;width:min(500px,93vw);max-height:92vh;overflow:hidden auto;border:2px solid #1e3a5f;border-radius:24px;background:#0b1220;color:#fff;padding:30px}dialog::backdrop{background:rgba(0,0,0,.75)}dialog h2{margin:0}dialog a:not(.btn){color:#7dd3fc}dialog p{color:#cbd5e1;line-height:1.5;margin-top:10px}dialog label{margin-top:16px}dialog .acoes{display:grid;gap:12px;margin-top:22px}.erro{color:#fca5a5;font-weight:700}.erro:empty{display:none}.alerta{color:#fde68a}
+@media(max-width:760px){#numeros{grid-template-columns:1fr 1fr}.lista li{grid-template-columns:1fr}.botoes{justify-content:flex-start}}
+@media(max-width:480px){.busca{grid-template-columns:1fr}header .marca{font-size:23px}#numeros div{padding:16px}#numeros b{font-size:24px}.link{padding:12px 5px;font-size:15px}}
+</style></head><body>
+<header><a class="marca" href="index.html" aria-label="My.Encartes, voltar ao site">My<span class="ponto"><svg class="estrela" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 2C56 34 66 44 98 50C66 56 56 66 50 98C44 66 34 56 2 50C34 44 44 34 50 2Z" fill="currentColor"/></svg></span><span class="encartes">Encartes</span></a><nav><a class="link" href="painel.html">Meus encartes</a><button class="link" id="sair" type="button">Sair</button></nav></header>
+<main id="tela" hidden><h1>Administração</h1><p class="sub" id="quem"></p>
+<section id="numeros" aria-label="Resumo"></section>
+<section id="senhas" hidden><h2>Pediram senha nova</h2><ul class="lista" id="pedidos"></ul></section>
+<h2>Clientes</h2><div class="busca"><div><label for="filtro">Procurar</label><input id="filtro" type="search" placeholder="Nome, mercado ou telefone"></div><div><label for="tipo">Situação</label><select id="tipo"><option value="">Todos</option><option value="assinante">Assinantes</option><option value="pagar">Falta pagar</option><option value="teste">No teste grátis</option><option value="cortesia">Acesso liberado</option><option value="parado">Sem plano</option></select></div></div>
+<p class="sub" id="conta" role="status"></p><ul class="lista" id="clientes"></ul>
+<h2>E-mail de recuperação</h2><p class="sub" id="emaTexto"></p><p class="sub"><button class="btn vazado" id="emaAbrir" type="button"></button></p>
+<h2>Fotos que vieram dos clientes</h2><p class="sub" id="fotosTexto"></p><div id="fotos"></div>
+</main><main id="aviso" hidden><h1>Administração</h1><p class="sub" id="avisoTexto" role="alert"></p><p class="sub"><a class="btn" id="avisoBotao" href="index.html?entrar=admin">Entrar com a senha master</a></p></main>
+<dialog id="liberar" aria-labelledby="libTitulo"><form id="libForm" novalidate><h2 id="libTitulo">Liberar acesso</h2><p id="libTexto"></p>
+<label for="libPlano">Plano</label><select id="libPlano"><option>Completo</option><option>Essencial</option></select><label for="libAte">Liberado até</label><input id="libAte" type="date"><p class="erro" id="libErro" role="alert"></p>
+<div class="acoes"><button class="btn" type="submit">Liberar sem cobrar</button><button class="link" id="libTirar" type="button">Tirar o acesso liberado</button></div></form></dialog>
+<dialog id="link" aria-labelledby="linTitulo"><h2 id="linTitulo">Link para senha nova</h2><p id="linTexto"></p><p class="alerta" id="linLocal" hidden>O site ainda está só neste computador. Este link não abre no celular do cliente até o site ir para a hospedagem.</p>
+<label for="linEndereco">Link</label><input id="linEndereco" readonly><div class="acoes"><a class="btn" id="linZap" target="_blank" rel="noopener">Abrir a mensagem no WhatsApp</a><button class="btn vazado" id="linCopiar" type="button">Copiar o link</button></div></dialog>
+<dialog id="email" aria-labelledby="emaTitulo"><form id="emaForm" novalidate><h2 id="emaTitulo">E-mail de recuperação</h2><p>Se você esquecer a senha master, o código chega neste Gmail.</p>
+<label for="emaEmail">Seu Gmail</label><input id="emaEmail" type="email" autocomplete="email" maxlength="100"><label for="emaApp">Senha de app do Google</label><input id="emaApp" type="password" autocomplete="off" maxlength="30"><p>São 16 letras que o Google cria só para o site. Não é a senha do seu e-mail. <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">Criar no Google</a></p>
+<label for="emaMaster">Senha master</label><input id="emaMaster" type="password" autocomplete="current-password" maxlength="100"><p class="erro" id="emaErro" role="alert"></p><div class="acoes"><button class="btn" type="submit">Ligar e mandar um teste</button></div></form></dialog>
+<dialog id="tirarFoto" aria-labelledby="tirTitulo"><h2 id="tirTitulo">Tirar esta foto do acervo?</h2><p id="tirTexto"></p><p class="erro" id="tirErro" role="alert"></p><div class="acoes"><button class="btn" id="tirSim" type="button">Tirar do acervo</button></div></dialog>
+<script src="temas.js"></script><script src="janelas.js"></script>
+<script>
+(async()=>{
+const $=id=>document.getElementById(id),cria=(tag,texto,classe)=>{const e=document.createElement(tag);if(texto!==undefined)e.textContent=texto;if(classe)e.className=classe;return e;};
+const dia=x=>new Date(x).toLocaleDateString("pt-BR"),diaISO=x=>x.split("-").reverse().join("/"),dinheiro=v=>v.toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0}),fone=n=>n.replace(/^(\d{2})(\d{4,5})(\d{4})$/,"($1) $2-$3"),limpo=x=>x.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const TIPO={assinante:"Assinante",pagar:"Falta pagar",teste:"No teste grátis",cortesia:"Acesso liberado",parado:"Sem plano"};
+$("sair").onclick=async()=>{try{await servidor("sair",{});location.href="index.html";}catch(e){alerta(e.message);}};
+function alerta(x){$("tela").hidden=true;$("aviso").hidden=false;$("avisoTexto").textContent=x;}
+let t;try{t=await servidor("admin");}catch(e){if(e.codigo===401)location.replace("index.html?entrar=admin");else{alerta(e.message);$("avisoBotao").hidden=e.codigo!==403;}return;}
+const botao=(texto,faz,classe="btn vazado")=>{const b=cria("button",texto,classe);b.type="button";b.onclick=async()=>{b.disabled=true;try{await faz();}catch(e){$("conta").textContent=e.message;}finally{b.disabled=false;}};return b;};
+let vez=null;
+function situacao(c){
+ const a=c.assinatura.atual,p=c.assinatura.pagar,nome=x=>x.nome+(x.anual?" anual":"");
+ if(c.tipo==="cortesia")return `${a.nome} liberado sem cobrança até ${diaISO(a.ate)}`;
+ if(a)return `${nome(a)} no ${a.forma==="pix"?"Pix":"cartão"}, ${a.cancelada?"cancelado, vale":"pago"} até ${diaISO(a.ate)}. ${a.usados} de ${a.limite} encartes no mês`+(p&&p.atrasada?". Pagamento atrasado":"");
+ return p?`Falta pagar o ${nome(p)}`:c.tipo==="teste"?"Testando o site":"O teste acabou ou o plano venceu";
+}
+async function mandarSenha(c){
+ const r=await servidor("admin-senha",{id:c.id});t=r.painel;const u=new URL("index.html#nova-senha="+r.codigo,location.href).href;
+ $("linTexto").textContent=`Para ${c.nome}, do ${c.mercado}. Vale por 24 horas e só pode ser usado uma vez.`;$("linEndereco").value=u;$("linCopiar").textContent="Copiar o link";
+ $("linZap").href=`https://wa.me/55${c.telefone}?text=${encodeURIComponent(`Olá, ${c.nome}! Este é o link para criar a sua senha nova no My.Encartes. Ele vale por 24 horas: ${u}`)}`;
+ $("linLocal").hidden=!["localhost","127.0.0.1"].includes(location.hostname);$("link").showModal();
+}
+function abrirLiberar(c){
+ vez=c;$("libErro").textContent="";$("libTexto").textContent=`${c.mercado}. O cliente usa o plano sem limite de encartes e sem pagar, até a data que você escolher.`;
+ const a=c.assinatura.atual,d=new Date();d.setDate(d.getDate()+30);$("libAte").value=c.tipo==="cortesia"?a.ate:new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);if(c.tipo==="cortesia")$("libPlano").value=a.nome;$("libTirar").hidden=!c.liberado;$("liberar").showModal();
+}
+function linha(c,senha){
+ const li=cria("li"),d=cria("div"),b=cria("b",c.mercado),g=cria("span",TIPO[c.tipo],"tag"),bs=cria("div",undefined,"botoes");g.dataset.t=c.tipo;d.append(b,g);if(c.admin)d.append(cria("span","Administrador master","tag"));
+ d.append(cria("span",`${c.nome}, ${fone(c.telefone)}`));
+ if(senha)d.append(cria("span",`Pediu em ${dia(c.senha)}`));
+ else d.append(cria("span",situacao(c)),cria("span",`Cliente desde ${dia(c.inicio)}. ${c.encartes===1?"1 encarte feito":c.encartes+" encartes feitos"}${c.ultimo?`, o último em ${dia(c.ultimo)}`:""}`));
+ if(senha)bs.append(botao("Mandar o link",()=>mandarSenha(c),"btn"));
+ else{const z=cria("a","WhatsApp","btn vazado");z.href="https://wa.me/55"+c.telefone;z.target="_blank";z.rel="noopener";z.setAttribute("aria-label","WhatsApp de "+c.nome);bs.append(z,botao("Liberar acesso",()=>abrirLiberar(c)));if(!c.admin)bs.append(botao("Senha nova",()=>mandarSenha(c)));}
+ li.append(d,bs);return li;
+}
+function clientes(){
+ const f=limpo($("filtro").value.trim()),n=f.replace(/\D/g,""),L=t.clientes.filter(c=>(!$("tipo").value||c.tipo===$("tipo").value)&&(!f||limpo(c.nome+" "+c.mercado).includes(f)||n&&c.telefone.includes(n)));
+ $("conta").textContent=L.length?`${L.length} de ${t.clientes.length}`:"Nenhum cliente encontrado.";$("clientes").replaceChildren(...L.map(c=>linha(c)));
+}
+function mostrar(){
+ const q=x=>t.clientes.filter(c=>c.tipo===x).length,eu=t.clientes.find(c=>c.admin);$("quem").textContent=eu?`Administrador master: ${eu.nome}`:"";
+ $("numeros").replaceChildren(...[[t.clientes.length,`${t.clientes.length===1?"cliente cadastrado":"clientes cadastrados"}, ${q("teste")} no teste grátis`],[q("assinante"),q("assinante")===1?"assinante pagando":"assinantes pagando"],[dinheiro(t.receita),"de assinaturas por mês"],[t.encartes,`${t.encartes===1?"encarte":"encartes"} em 30 dias. A IA foi usada ${t.ia===1?"1 vez":t.ia+" vezes"}`]].map(([n,x])=>{const d=cria("div");d.append(cria("b",n),x);return d;}));
+ const s=t.clientes.filter(c=>c.senha).sort((a,b)=>a.senha-b.senha);$("senhas").hidden=!s.length;$("pedidos").replaceChildren(...s.map(c=>linha(c,true)));clientes();
+ $("emaTexto").textContent=t.email?`Ligado em ${t.email}. O código da senha master chega nele.`:"Ainda desligado. Sem ele, não dá para recuperar a senha master.";$("emaAbrir").textContent=t.email?"Trocar o e-mail":"Ligar o e-mail";
+ $("fotosTexto").textContent=t.fotos.length?"Entram nos encartes de todos os mercados. Tire as que estiverem erradas.":"Nenhuma por enquanto.";
+ $("fotos").replaceChildren(...t.fotos.map(f=>{const d=cria("div"),i=new Image();i.src=f.src;i.alt="";i.loading="lazy";d.append(i,cria("b",f.nome),cria("small",f.usos===1?"1 mercado usa":f.usos+" mercados usam"),botao("Tirar",()=>{vez=f;$("tirErro").textContent="";$("tirTexto").textContent=`${f.nome}. Os encartes que já usam a foto continuam iguais.`;$("tirarFoto").showModal();},"link"));return d;}));
+}
+$("filtro").oninput=$("tipo").onchange=clientes;
+async function liberar(dados){$("libErro").textContent="";try{t=(await servidor("admin-liberar",{id:vez.id,...dados})).painel;$("liberar").close();mostrar();}catch(e){$("libErro").textContent=e.message;}}
+$("libForm").onsubmit=e=>{e.preventDefault();if(!$("libAte").value){$("libErro").textContent="Escolha até quando liberar.";return;}liberar({plano:$("libPlano").value,ate:$("libAte").value});};
+$("libTirar").onclick=()=>liberar({});
+$("emaAbrir").onclick=()=>{$("emaForm").reset();$("emaEmail").value=t.emailSugerido;$("emaErro").textContent="";$("email").showModal();$(t.emailSugerido?"emaApp":"emaEmail").focus();};
+$("emaForm").onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector(".btn"),x=b.textContent;b.disabled=true;b.textContent="Mandando o teste…";$("emaErro").textContent="";try{t=(await servidor("admin-email",{email:$("emaEmail").value,senha:$("emaApp").value,master:$("emaMaster").value})).painel;$("email").close();mostrar();$("emaTexto").textContent=`Ligado em ${t.email}. Mandamos um teste: confira se chegou.`;}catch(e){$("emaErro").textContent=e.message;}finally{b.disabled=false;b.textContent=x;$("emaApp").value=$("emaMaster").value="";}};
+$("linCopiar").onclick=async()=>{try{await navigator.clipboard.writeText($("linEndereco").value);$("linCopiar").textContent="Link copiado ✓";}catch{$("linEndereco").select();$("linCopiar").textContent="Aperte Ctrl+C para copiar";}};
+$("tirSim").onclick=async()=>{try{t=(await servidor("admin-foto",{id:vez.id})).painel;$("tirarFoto").close();mostrar();}catch(e){$("tirErro").textContent=e.message;}};
+$("tela").hidden=false;mostrar();
+})();
+</script></body></html>

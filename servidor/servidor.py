@@ -1,5 +1,5 @@
 """Servidor do My.Encartes: entrega o site, guarda cadastros e pedidos e procura as fotos dos produtos."""
-import base64, calendar, hashlib, hmac, io, json, os, re, secrets, sqlite3, sys, threading, time
+import base64, calendar, hashlib, hmac, io, json, os, re, secrets, smtplib, sqlite3, sys, threading, time
 from contextlib import contextmanager
 from datetime import date, datetime, timedelta, timezone
 from http.cookies import SimpleCookie
@@ -7,7 +7,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 import anthropic, openai
-import ia, pagamento
+import correio, ia, pagamento
 from PIL import Image
 from acervo import Acervo, PASTA, chave, grupo, item, numeros, sem_ordem
 from montar_acervo import limpar
@@ -50,6 +50,8 @@ with banco() as b:
               # assinaturas: criando, aberta, cancelada (vale até o fim do que foi pago) ou fora. Datas em AAAA-MM-DD
               "contratos(id INTEGER PRIMARY KEY, cliente INTEGER, ref TEXT, plano TEXT, valor REAL, forma TEXT, assinatura TEXT, estado TEXT, pago_ate TEXT, link TEXT, vence TEXT, quando REAL, conferido REAL DEFAULT 0)",
               "achadas(chave TEXT PRIMARY KEY, arquivo TEXT, nome TEXT, origem TEXT, quando REAL)", "buscas(cliente INTEGER, quando REAL)",
+              # recuperar a senha: quem pediu e os links ainda válidos (só o resumo do código fica guardado)
+              "pedidos_senha(cliente INTEGER PRIMARY KEY, quando REAL)", "links_senha(token TEXT PRIMARY KEY, cliente INTEGER, expira REAL)",
               "fundos(id INTEGER PRIMARY KEY, cliente INTEGER, tema TEXT, arquivo TEXT, quando REAL)",
               # fotos que os clientes trocaram: espera (a IA ainda vai conferir), boa (está no acervo) ou fora
               "opcoes(id INTEGER PRIMARY KEY, grupo TEXT, pedido TEXT, nome TEXT, arquivo TEXT, marca TEXT, cliente INTEGER, quando REAL, estado TEXT, tentativas INTEGER DEFAULT 0, conferida REAL)"):
@@ -57,6 +59,7 @@ with banco() as b:
     for coluna in ("quando REAL", "plano TEXT"):  # sem plano: encarte do teste grátis
         if coluna.split()[0] not in {x["name"] for x in b.execute("PRAGMA table_info(pedidos)")}: b.execute("ALTER TABLE pedidos ADD COLUMN " + coluna)
     if "meses" not in {x["name"] for x in b.execute("PRAGMA table_info(contratos)")}: b.execute("ALTER TABLE contratos ADD COLUMN meses INTEGER DEFAULT 1")  # 12 no plano anual
+    if "admin" not in {x["name"] for x in b.execute("PRAGMA table_info(clientes)")}: b.execute("ALTER TABLE clientes ADD COLUMN admin INTEGER DEFAULT 0")  # ligado só por ferramentas/administrador.py
 
 
 def texto(d, campo, maximo, falta):
@@ -90,7 +93,7 @@ def estado(b, c):
     pedidos = [json.loads(p["dados"]) | {"id": p["id"], "plano": p["plano"] or ""} for p in b.execute("SELECT id,dados,plano FROM pedidos WHERE cliente=? ORDER BY id", (c["id"],))]
     boas = opcoes_boas(b); nomes |= {f"opcoes/{o['arquivo']}": o["nome"] for g in boas.values() for o in g}
     opcoes = {chave(n): [f"opcoes/{o['arquivo']}" for o in boas[grupo(n)]] for p in pedidos for n in map(nome_do_item, p["itens"]) if grupo(n) in boas}
-    return {"mercado": c["mercado"], "inicio": c["inicio"] * 1000, "agora": time.time() * 1000, "perfil": json.loads(c["perfil"]) if c["perfil"] else None, "ia": ia.ligada(), "assinatura": situacao(b, c),
+    return {"admin": bool(c["admin"]), "mercado": c["mercado"], "inicio": c["inicio"] * 1000, "agora": time.time() * 1000, "perfil": json.loads(c["perfil"]) if c["perfil"] else None, "ia": ia.ligada(), "assinatura": situacao(b, c),
             "faz_fundo": ia.faz_fundo(), "fundos_restam": fundos_restam(b, c), "fundos": [{"src": f"fundos/{f['arquivo']}", "tema": f["tema"]} for f in b.execute("SELECT * FROM fundos WHERE cliente=? AND arquivo<>'' ORDER BY id", (c["id"],))],
             "pedidos": pedidos, "opcoes": opcoes, "fotos": fotos, "nomes": {v: nomes[v] for v in [*fotos.values(), *(o for l in opcoes.values() for o in l)] if v in nomes}}
 
@@ -339,25 +342,168 @@ def vigiar_fila():
 def nome_do_item(x): return re.match(r"^(.*?)[\s:–—-]*(?:R\$\s*)?\d+[.,]\d{2}$", x)[1].strip()
 
 
+def senha_boa(senha):
+    if not isinstance(senha, str) or not 8 <= len(senha) <= 100: raise Erro("Crie uma senha com pelo menos 8 caracteres.")
+
+
 def cadastro(d, b, c):
     nome, mercado = texto(d, "nome", 120, "Escreva o seu nome."), texto(d, "mercado", 120, "Escreva o nome do supermercado.")
     tel, senha = telefone(d.get("telefone")), d.get("senha")
-    if not isinstance(senha, str) or not 8 <= len(senha) <= 100: raise Erro("Crie uma senha com pelo menos 8 caracteres.")
+    senha_boa(senha)
     if b.execute("SELECT 1 FROM clientes WHERE telefone=?", (tel,)).fetchone(): raise Erro("Esse telefone já tem cadastro. Use “Já tenho cadastro”.", 409)
     n = b.execute("INSERT INTO clientes(nome,mercado,telefone,senha,inicio) VALUES(?,?,?,?,?)", (nome, mercado, tel, cifrar(senha), time.time())).lastrowid
     return {"ok": True, "_sessao": abrir_sessao(b, n)}
 
 
-def entrar(d, b, c):
-    tel, senha, agora = telefone(d.get("telefone")), d.get("senha"), time.time()
-    ultimas = tentativas[tel] = [t for t in tentativas.get(tel, []) if agora - t < 900]
-    if len(ultimas) >= 8: raise Erro("Muitas tentativas. Espere 15 minutos.", 429)
+def limitar(quem, vezes=8):
+    agora = time.time(); ultimas = tentativas[quem] = [t for t in tentativas.get(quem, []) if agora - t < 900]
+    if len(ultimas) >= vezes: raise Erro("Muitas tentativas. Espere 15 minutos.", 429)
     ultimas.append(agora)
+
+
+def confere(senha, guardada): return hmac.compare_digest(cifrar(senha[:100] if isinstance(senha, str) else "", bytes.fromhex(guardada.split(":")[0])), guardada)
+
+
+def entrar_admin(d, b, c):
+    """O painel de administração pede só a senha master, que é a senha do cadastro marcado como administrador."""
+    limitar("admin")
+    x = next((x for x in b.execute("SELECT id,senha FROM clientes WHERE admin=1").fetchall() if confere(d.get("senha"), x["senha"])), None)
+    if not x: raise Erro("Senha master errada.", 401)
+    tentativas.pop("admin", None)
+    return {"ok": True, "_sessao": abrir_sessao(b, x["id"])}
+
+
+def entrar(d, b, c):
+    tel, senha = telefone(d.get("telefone")), d.get("senha"); limitar(tel)
     x = b.execute("SELECT id,senha FROM clientes WHERE telefone=?", (tel,)).fetchone(); guardada = x["senha"] if x else cifrar("x")
-    certa = hmac.compare_digest(cifrar(senha[:100] if isinstance(senha, str) else "", bytes.fromhex(guardada.split(":")[0])), guardada)
-    if not x or not certa: raise Erro("Telefone ou senha não conferem.", 401)
+    if not confere(senha, guardada) or not x: raise Erro("Telefone ou senha não conferem.", 401)
     tentativas.pop(tel, None)
     return {"ok": True, "_sessao": abrir_sessao(b, x["id"])}
+
+
+def esqueci(d, b, c):
+    """Anota o pedido para o administrador mandar o link. A resposta é a mesma com ou sem cadastro, para ninguém descobrir quem é cliente."""
+    x = b.execute("SELECT id FROM clientes WHERE telefone=? AND admin=0", (telefone(d.get("telefone")),)).fetchone()
+    if x: b.execute("INSERT INTO pedidos_senha VALUES(?,?) ON CONFLICT(cliente) DO NOTHING", (x["id"], time.time()))
+    return {"ok": True}
+
+
+def avisar(assunto, texto):
+    """Manda o e-mail sem segurar a resposta: a demora também não pode revelar se o número é o do administrador."""
+    def vai():
+        try: correio.mandar(assunto, texto)
+        except (OSError, smtplib.SMTPException) as e: print("E-mail não saiu:", type(e).__name__, file=sys.stderr)
+    threading.Thread(target=vai, daemon=True).start()
+
+
+codigos = {}   # recuperação da senha master: só na memória e sempre dentro da trava do banco; somem quando o site desliga
+
+
+def esqueci_master(d, b, c):
+    """Manda um código para o e-mail do administrador. O código só vale junto com o pedido que ficou na tela de quem pediu."""
+    tel = telefone(d.get("telefone")); limitar("email", 5)
+    if not correio.conta(): raise Erro("A recuperação por e-mail ainda não foi ligada no painel.", 409)
+    pedido, agora = secrets.token_urlsafe(24), time.time()
+    x = b.execute("SELECT id FROM clientes WHERE telefone=? AND admin=1", (tel,)).fetchone()
+    if x:
+        codigo = f"{secrets.randbelow(10**8):08d}"
+        for p in [p for p, v in codigos.items() if v["expira"] < agora]: del codigos[p]
+        codigos[pedido] = {"cliente": x["id"], "codigo": hashlib.sha256((pedido + codigo).encode()).hexdigest(), "expira": agora + 900, "erros": 0}
+        avisar("Código para a senha master do My.Encartes", f"Seu código é {codigo[:4]} {codigo[4:]}\n\nEle vale por 15 minutos e só funciona na tela onde foi pedido.\n\nSe não foi você que pediu, não passe este código a ninguém. A sua senha continua a mesma.")
+    return {"ok": True, "pedido": pedido}
+
+
+def senha_master(d, b, c):
+    pedido, codigo, agora = d.get("pedido"), re.sub(r"\D", "", str(d.get("codigo") or "")), time.time(); senha_boa(d.get("senha"))
+    v = codigos.get(pedido) if isinstance(pedido, str) else None
+    certo = v and v["expira"] > agora and v["erros"] < 5 and hmac.compare_digest(v["codigo"], hashlib.sha256((pedido + codigo).encode()).hexdigest())
+    if certo: codigos.clear()
+    elif v: v["erros"] += 1
+    if not certo: raise Erro("Código errado ou vencido. Depois de 5 erros, peça outro.", 410)
+    r = trocar_senha(b, b.execute("SELECT * FROM clientes WHERE id=?", (v["cliente"],)).fetchone(), d["senha"])
+    avisar("A senha master do My.Encartes foi trocada", "A sua senha master acabou de ser trocada, e todos os aparelhos que estavam no painel saíram.\n\nSe não foi você, entre no site, clique em “Esqueci a senha master” e crie outra agora.")
+    return r
+
+
+def link_senha(b, cliente):
+    """Código de uso único, que vale por 24 horas. Um link novo derruba o anterior."""
+    token = secrets.token_urlsafe(32); b.execute("DELETE FROM links_senha WHERE cliente=? OR expira<?", (cliente, time.time()))
+    b.execute("INSERT INTO links_senha VALUES(?,?,?)", (hashlib.sha256(token.encode()).hexdigest(), cliente, time.time() + 86400)); return token
+
+
+def nova_senha(d, b, c):
+    t = d.get("codigo"); x = isinstance(t, str) and b.execute("SELECT c.* FROM links_senha l JOIN clientes c ON c.id=l.cliente WHERE l.token=? AND l.expira>?", (hashlib.sha256(t.encode()).hexdigest(), time.time())).fetchone()
+    if not x: raise Erro("Este link não vale mais. Peça outro em “Esqueci minha senha”.", 410)
+    senha_boa(d.get("senha")); return trocar_senha(b, x, d["senha"])
+
+
+def trocar_senha(b, x, senha):
+    b.execute("UPDATE clientes SET senha=? WHERE id=?", (cifrar(senha), x["id"]))
+    for tabela in ("links_senha", "pedidos_senha", "sessoes"): b.execute(f"DELETE FROM {tabela} WHERE cliente=?", (x["id"],))  # quem estava com a senha antiga sai
+    tentativas.pop(x["telefone"], None)
+    if x["admin"]: tentativas.pop("admin", None)
+    return {"ok": True, "admin": bool(x["admin"]), "_sessao": abrir_sessao(b, x["id"])}
+
+
+def painel_admin(b):
+    """Tudo o que o administrador vê. Nunca sai daqui senha, sessão ou dado de pagamento."""
+    L, agora, mes, receita = [], time.time(), time.time() - 30 * 86400, 0
+    pediram = {x["cliente"]: x["quando"] * 1000 for x in b.execute("SELECT * FROM pedidos_senha")}
+    for c in b.execute("SELECT * FROM clientes ORDER BY id DESC").fetchall():
+        s = situacao(b, c); a = s["atual"]; x = plano_atual(b, c) if a else None
+        if x and x["forma"] != "cortesia" and x["estado"] == "aberta": receita += x["valor"] / x["meses"]
+        n = b.execute("SELECT COUNT(*) AS total, MAX(quando) AS ultimo, COUNT(CASE WHEN COALESCE(plano,'')='' THEN 1 END) AS teste FROM pedidos WHERE cliente=?", (c["id"],)).fetchone()
+        tipo = "cortesia" if x and x["forma"] == "cortesia" else "assinante" if x else "pagar" if s["pagar"] else "teste" if agora < c["inicio"] + DURACAO and n["teste"] < LIMITE else "parado"
+        L.append({"id": c["id"], "nome": c["nome"], "mercado": c["mercado"], "telefone": c["telefone"], "admin": bool(c["admin"]), "inicio": c["inicio"] * 1000, "tipo": tipo, "assinatura": s, "encartes": n["total"],
+                  "ultimo": n["ultimo"] and n["ultimo"] * 1000, "senha": pediram.get(c["id"]), "liberado": bool(b.execute("SELECT 1 FROM contratos WHERE cliente=? AND forma='cortesia' AND pago_ate>=?", (c["id"], hoje().isoformat())).fetchone())})
+    conta = lambda t: b.execute(f"SELECT COUNT(*) FROM {t} WHERE quando>?", (mes,)).fetchone()[0]
+    return {"clientes": L, "receita": receita, "encartes": conta("pedidos"), "ia": conta("buscas") + conta("fundos"),
+            "email": correio.escondido(), "emailSugerido": correio.sugerido(), "fotos": [{"id": o["id"], "src": f"opcoes/{o['arquivo']}", "nome": o["nome"], "usos": o["usos"]} for l in opcoes_boas(b).values() for o in l]}
+
+
+def o_cliente(d, b):
+    x = b.execute("SELECT * FROM clientes WHERE id=?", (d["id"],)).fetchone() if type(d.get("id")) is int else None
+    if not x: raise Erro("Cliente não encontrado.", 404)
+    return x
+
+
+def admin_liberar(d, b):
+    """Acesso sem cobrança, com data para acabar. Sem data, tira o acesso que estava liberado. Não mexe em plano pago."""
+    x = o_cliente(d, b); ate = d.get("ate")
+    if ate:
+        try: ate = date.fromisoformat(ate)
+        except (TypeError, ValueError): raise Erro("Escolha até quando liberar.") from None
+        if not hoje() <= ate <= hoje() + timedelta(days=3660): raise Erro("Escolha uma data a partir de hoje.")
+        if d.get("plano") not in PLANOS: raise Erro("Escolha o plano.")
+    b.execute("DELETE FROM contratos WHERE cliente=? AND forma='cortesia'", (x["id"],))
+    if ate: b.execute("INSERT INTO contratos(cliente,ref,plano,valor,forma,estado,pago_ate,quando) VALUES(?,'cortesia',?,0,'cortesia','cancelada',?,?)", (x["id"], d["plano"], ate.isoformat(), time.time()))
+
+
+def admin_senha(d, b):
+    x = o_cliente(d, b)
+    if x["admin"]: raise Erro("A senha master só é trocada pelo código enviado ao e-mail.", 403)
+    return {"codigo": link_senha(b, x["id"])}
+
+
+def admin_email(d, c):
+    """Fora da trava do banco, porque o Gmail demora. Liga o e-mail de recuperação. Pede a senha master de novo e só guarda depois que uma mensagem de teste sai de verdade."""
+    if not c["admin"]: raise Erro("Este cadastro não é de administrador.", 403)
+    limitar("admin")
+    if not confere(d.get("master"), c["senha"]): raise Erro("Senha master errada.", 403)
+    tentativas.pop("admin", None)
+    email, senha = texto(d, "email", 100, "Escreva o seu e-mail.").lower(), re.sub(r"\s", "", str(d.get("senha") or ""))
+    if not re.fullmatch(r"[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)+", email): raise Erro("Confira o e-mail.")
+    if not re.fullmatch(r"[a-zA-Z]{16}", senha): raise Erro("A senha de app do Google tem 16 letras. Não é a senha do seu e-mail.")
+    try: correio.mandar("E-mail de recuperação ligado no My.Encartes", "Deu certo. Se você esquecer a senha master, o código chega aqui.", {"email": email, "senha": senha})
+    except smtplib.SMTPAuthenticationError: raise Erro("O Google recusou. Confira o e-mail e a senha de app.") from None
+    except (OSError, smtplib.SMTPException): raise Erro("Não consegui mandar o e-mail de teste. Confira a internet e tente de novo.", 502) from None
+    correio.guardar(email, senha)
+    with banco() as b: return {"painel": painel_admin(b)}
+
+
+def admin_foto(d, b):
+    """Tira do acervo, mas guarda o arquivo: os encartes que já usam a foto continuam iguais."""
+    if type(d.get("id")) is not int or not b.execute("UPDATE opcoes SET estado='fora' WHERE id=? AND estado='boa'", (d["id"],)).rowcount: raise Erro("Foto não encontrada.", 404)
 
 
 def perfil(d, b, c):
@@ -489,8 +635,9 @@ def buscar_foto(d, c):
         return estado(b, c)
 
 
-ABERTAS, FECHADAS = {"cadastro": cadastro, "entrar": entrar}, {"perfil": perfil, "pedido": pedido, "visual": visual, "foto": foto}
-DEMORADAS = {"buscar-foto": buscar_foto, "criar-fundo": criar_fundo} | {k: (lambda d, c, f=f: cobrar(f, d, c)) for k, f in {"assinar": assinar, "conferir-plano": conferir_plano, "cancelar-plano": cancelar_plano}.items()}  # fora da trava do banco
+ADMIN = {"admin-liberar": admin_liberar, "admin-senha": admin_senha, "admin-foto": admin_foto}
+ABERTAS, FECHADAS = {"cadastro": cadastro, "entrar": entrar, "entrar-admin": entrar_admin, "esqueci": esqueci, "nova-senha": nova_senha, "esqueci-master": esqueci_master, "senha-master": senha_master}, {"perfil": perfil, "pedido": pedido, "visual": visual, "foto": foto}
+DEMORADAS = {"buscar-foto": buscar_foto, "criar-fundo": criar_fundo, "admin-email": admin_email} | {k: (lambda d, c, f=f: cobrar(f, d, c)) for k, f in {"assinar": assinar, "conferir-plano": conferir_plano, "cancelar-plano": cancelar_plano}.items()}  # fora da trava do banco
 
 
 class Pagina(SimpleHTTPRequestHandler):
@@ -525,6 +672,9 @@ class Pagina(SimpleHTTPRequestHandler):
         if rota == "/api/eu":
             with banco() as b: c = self.sessao(b); dados = c and estado(b, c)
             return self.responder(dados or {"erro": "Entre no seu cadastro."}, 200 if dados else 401)
+        if rota == "/api/admin":
+            with banco() as b: c = self.sessao(b); dados = c and c["admin"] and painel_admin(b)
+            return self.responder(dados or {"erro": "Este cadastro não é de administrador." if c else "Entre no seu cadastro."}, 200 if dados else 403 if c else 401)
         if rota == "/api/acervo": 
             with banco() as b: boas = opcoes_boas(b)
             return self.responder([{"src": f"opcoes/{o['arquivo']}", "nome": o["nome"] + (f" (opção {i})" if len(l) > 1 else "")} for l in boas.values() for i, o in enumerate(l, 1)] + [{"src": f"acervo/{x['id']}.webp", "nome": x["nome"]} for x in acervo.itens.values()])
@@ -543,6 +693,9 @@ class Pagina(SimpleHTTPRequestHandler):
                 if rota == "sair": b.execute("DELETE FROM sessoes WHERE cliente=?", (c["id"] if c else -1,)); return self.responder({"ok": True}, cookie="")
                 if rota in ABERTAS: r = ABERTAS[rota](d, b, c); return self.responder(r, cookie=r.pop("_sessao", None))
                 if not c: raise Erro("Entre no seu cadastro.", 401)
+                if rota in ADMIN:
+                    if not c["admin"]: raise Erro("Este cadastro não é de administrador.", 403)
+                    r = ADMIN[rota](d, b); return self.responder((r or {}) | {"painel": painel_admin(b)})
                 if rota in FECHADAS: FECHADAS[rota](d, b, c); return self.responder(estado(b, b.execute("SELECT * FROM clientes WHERE id=?", (c["id"],)).fetchone()))
             if rota not in DEMORADAS: raise Erro("Não encontrado.", 404)
             self.responder(DEMORADAS[rota](d, c))

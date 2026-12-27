@@ -58,7 +58,8 @@
 #datLista{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}#datLista button{padding:12px 14px;text-align:left;font-weight:700}#datLista small{display:block;color:#cbd5e1;font-weight:400;font-size:14px;margin-top:3px}
 .pe{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:26px;padding-top:20px;border-top:1px solid #1e3a5f;color:#cbd5e1}.pe .btn{flex:none;font-size:16px}
 #lisForm .btn{width:100%;font-size:17px;margin-top:14px}.trocar{background:none;border:0;color:#7dd3fc;text-decoration:underline;font-size:16px;cursor:pointer;padding:6px}
-#lisConta.passou,.janela #lisErro{color:#fca5a5;font-weight:700}
+.janela form>.btn{width:100%;font-size:17px;margin-top:18px}.janela form>.trocar{display:block;margin:12px auto 0}.adm{display:inline-block;margin-top:18px;border:1px solid #475569;border-radius:99px;padding:12px 22px;color:#cbd5e1;font-size:15px;font-weight:700;text-decoration:none}.adm:hover,.adm:focus-visible{border-color:#38bdf8;color:#fff}
+.janela .erro:empty{display:none}#lisConta.passou,.janela .erro,.janela #lisErro{color:#fca5a5;font-weight:700}
 @media(max-width:560px){.janela{padding:22px 18px}#datLista{grid-template-columns:1fr}.pe{flex-direction:column;align-items:stretch;text-align:center}}
 #cadSenhaCampo small{display:block;margin-top:6px;color:#cbd5e1;font-size:14px}#entErro{color:#fca5a5!important;font-weight:700}#entForm .btn{width:100%;margin-top:10px}#cadEntrar{display:block;margin:12px auto 0}
 [hidden]{display:none!important}

@@ -75,7 +75,7 @@ fieldset{border:0;padding:0;margin-top:16px}legend{font-weight:700;margin-bottom
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Baloo+2:wght@800&family=Montserrat:wght@700;800;900&family=Open+Sans:wght@800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="editor.css"><link rel="stylesheet" href="visual.css"><link rel="stylesheet" href="janelas.css"></head><body>
-<header><a class="marca" href="index.html" aria-label="My.Encartes, voltar ao site">My<span class="ponto"><svg class="estrela" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 2C56 34 66 44 98 50C66 56 56 66 50 98C44 66 34 56 2 50C34 44 44 34 50 2Z" fill="currentColor"/></svg></span><span class="encartes">Encartes</span></a><span id="mercado"></span><button class="voltar" id="sair" type="button">Sair</button></header>
+<header><a class="marca" href="index.html" aria-label="My.Encartes, voltar ao site">My<span class="ponto"><svg class="estrela" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 2C56 34 66 44 98 50C66 56 56 66 50 98C44 66 34 56 2 50C34 44 44 34 50 2Z" fill="currentColor"/></svg></span><span class="encartes">Encartes</span></a><span id="mercado"></span><a class="voltar" id="irAdmin" href="admin.html" hidden>Administração</a><button class="voltar" id="sair" type="button">Sair</button></header>
 <main>
 <h1>Seus encartes</h1>
 <section class="uso" aria-label="Seus encartes disponíveis"><div><strong id="usados"></strong><span id="usadosTexto"></span><div class="vagas" id="vagas" aria-hidden="true"></div></div><div><strong id="prazo"></strong><span id="prazoTexto"></span></div><button class="btn" id="novo" type="button">Criar encarte</button></section>
@@ -164,13 +164,13 @@ try{novoEstado(await servidor("eu"));}catch(e){
 const resta=()=>t.inicio+DURACAO-Date.now()-atraso;
 function mostrar(){
  const plano=t.assinatura.atual,n=plano?plano.usados:doTeste(),limite=plano?plano.limite:LIMITE,r=resta(),h=Math.ceil(r/36e5);
- const f=t.perfil;$("mercado").textContent=f?f.nome:t.mercado;
+ const f=t.perfil;$("mercado").textContent=f?f.nome:t.mercado;$("irAdmin").hidden=!t.admin;
  $("cartaoNome").textContent=f?f.nome:"Complete o perfil do seu mercado";$("editarPerfil").textContent=f?"Editar perfil":"Criar perfil";
  $("cartaoDados").textContent=f?[f.endereco,"WhatsApp "+fone(f.zap)+(f.tel?", contato "+fone(f.tel):""),f.delivery?"Faz delivery":"Não faz delivery"].join("\n"):"Nome, endereço, logotipo, WhatsApp e delivery entram sozinhos no rodapé dos encartes.";
  $("cartaoLogo").hidden=!(f&&f.logo);if(f&&f.logo)$("cartaoLogo").src=f.logo;const livre=!!plano&&plano.forma==="cortesia";$("usados").textContent=livre?"Sem limite":`${Math.min(n,limite)} de ${limite}`;$("usadosTexto").textContent=livre?"de encartes no mês":plano?"encartes deste mês":"encartes do teste grátis";
  $("vagas").replaceChildren(...Array.from({length:livre?0:limite},(_,i)=>{const v=document.createElement("i");v.className=i<n?"cheia":"";return v;}));
  $("prazo").textContent=r<=0?"Encerrado":h>24?"2 dias":h===1?"1 hora":h+" horas";$("prazoTexto").textContent=r<=0?"seu teste grátis acabou":"para terminar o teste";
- if(plano){$("prazo").textContent=plano.nome;$("prazoTexto").textContent=livre?"seu plano, liberado para testes":"seu plano. Toda segunda-feira a contagem recomeça";}
+ if(plano){$("prazo").textContent=plano.nome;$("prazoTexto").textContent=livre?"seu plano, liberado para testes":plano.aviso;}
  $("novo").textContent=plano||(r>0&&n<LIMITE)?"Criar encarte":"Assinar plano premium";
  mostrarPlano();$("vazio").hidden=t.pedidos.length>0;
  $("lista").replaceChildren(...t.pedidos.map(p=>{const li=document.createElement("li"),d=document.createElement("div"),b=document.createElement("b"),s=document.createElement("span"),e=document.createElement("button");b.textContent=p.nome;s.textContent=`${p.itens.length} produtos, ${p.tema}, de ${curta(p.de)} até ${curta(p.ate)}`;e.type="button";e.className="btn vazado";e.textContent="Ver encarte";e.onclick=()=>verEncarte(p);d.append(b,s);li.append(d,e);return li;}));

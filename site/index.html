@@ -92,7 +92,7 @@ footer{text-align:center;padding:30px;color:#777}
 <details><summary>Quais são as formas de pagamento?</summary><p>Cartão ou Pix, com assinatura mensal ou anual. No cartão, a cobrança é automática. No Pix, aparece um código novo no seu painel a cada renovação. No plano anual você paga 11 meses de uma vez e usa 12. Você pode cancelar quando quiser e continua usando até o fim do que já pagou.</p></details>
 </div><button class="btn grande" type="button" data-cadastro>Começar teste grátis</button></section>
 
-<footer>My.Encartes — encartes que vendem.</footer>
+<footer>My.Encartes — encartes que vendem.<br><a class="adm" id="adm" href="admin.html">Painel administração</a></footer>
 
 <style>
 #cadastro{margin:auto;width:min(460px,92vw);max-height:92vh;overflow:auto;border:2px solid #1e293b;border-radius:24px;background:#0b1220;color:#fff;padding:28px}
@@ -118,7 +118,16 @@ footer{text-align:center;padding:30px;color:#777}
 <p id="lisConta"></p><p id="lisErro" role="alert"></p><button class="btn" type="submit">Continuar</button></form></dialog>
 <dialog class="janela" id="entrar" aria-labelledby="entTitulo">
 <form id="entForm" novalidate><h2 id="entTitulo">Entrar no painel</h2><label for="entTel">Telefone com DDD</label><input id="entTel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20">
-<label for="entSenha">Senha</label><input id="entSenha" type="password" autocomplete="current-password" maxlength="100"><p id="entErro" role="alert"></p><button class="btn" type="submit">Entrar</button></form></dialog>
+<label for="entSenha">Senha</label><input id="entSenha" type="password" autocomplete="current-password" maxlength="100"><p id="entErro" role="alert"></p><button class="btn" type="submit">Entrar</button><button class="trocar" id="entEsqueci" type="button">Esqueci minha senha</button></form></dialog>
+<dialog class="janela" id="entrarAdm" aria-labelledby="admTitulo">
+<form id="admForm" novalidate><h2 id="admTitulo">Painel administração</h2><label for="admSenha">Senha master</label><input id="admSenha" type="password" autocomplete="current-password" maxlength="100"><p class="erro" id="admErro" role="alert"></p><button class="btn" type="submit">Entrar</button><button class="trocar" id="admEsqueci" type="button">Esqueci a senha master</button></form></dialog>
+<dialog class="janela" id="esqueci" aria-labelledby="esqTitulo">
+<form id="esqForm" novalidate><h2 id="esqTitulo">Recuperar a senha</h2><p id="esqTexto">Escreva o telefone do seu cadastro. Mandamos no WhatsApp dele um link para você criar uma senha nova.</p>
+<label for="esqTel">Telefone com DDD</label><input id="esqTel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20"><p class="erro" id="esqErro" role="alert"></p><button class="btn" id="esqPedir" type="submit">Pedir o link</button></form>
+<div id="esqOk" role="status" tabindex="-1" hidden><h2>Pedido recebido ✓</h2><p id="esqFim">Se esse telefone tiver cadastro, o link chega no WhatsApp dele. O link vale por 24 horas.</p></div></dialog>
+<dialog class="janela" id="novaSenha" aria-labelledby="novTitulo">
+<form id="novForm" novalidate><h2 id="novTitulo">Criar senha nova</h2><div id="novMaster" hidden><p>Se o número for o do administrador, o código já foi para o e-mail dele. Ele vale por 15 minutos.</p><label for="novCodigo">Código do e-mail</label><input id="novCodigo" inputmode="numeric" autocomplete="one-time-code" maxlength="12"></div><label for="novUma">Senha nova</label><input id="novUma" type="password" autocomplete="new-password" maxlength="100"><p>Pelo menos 8 caracteres.</p>
+<label for="novDuas">Repita a senha</label><input id="novDuas" type="password" autocomplete="new-password" maxlength="100"><p class="erro" id="novErro" role="alert"></p><button class="btn" type="submit">Salvar e entrar</button></form></dialog>
 <dialog id="cadastro" aria-labelledby="cadTitulo">
 <form id="cadForm" novalidate>
 <input type="hidden" name="plano" id="cadPlano">
@@ -144,9 +153,36 @@ footer{text-align:center;padding:30px;color:#777}
  const querer=new URLSearchParams(location.search).get("assinar");if(/ anual$/.test(querer))periodo(true);const bt=/^(Essencial|Completo)( anual)?$/.test(querer)&&document.querySelector(`[data-plano="${querer}"]`);
  if(bt)bt.click();
  // quem já está com o login aberto vai direto ao painel; os outros entram primeiro
- $("jaCliente").onclick=async e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();try{await servidor("eu");location.href="painel.html";return;}catch{}$("cadPlano").value="";$("entErro").textContent="";$("entrar").showModal();$("entTel").focus();};
- $("cadEntrar").onclick=()=>{dlg.close();$("entErro").textContent="";$("entrar").showModal();};
- if(new URLSearchParams(location.search).has("entrar"))$("entrar").showModal();
+ $("jaCliente").onclick=async e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();try{await servidor("eu");location.href="painel.html";return;}catch{}$("cadPlano").value="";abrirEntrar();};
+ const abrirAdmin=()=>{$("admSenha").value="";$("admErro").textContent="";$("entrarAdm").showModal();$("admSenha").focus();};
+ const abrirEntrar=()=>{$("entErro").textContent="";$("entrar").showModal();$("entTel").focus();};
+ $("cadEntrar").onclick=()=>{dlg.close();abrirEntrar();};
+ $("adm").onclick=async e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();try{if((await servidor("eu")).admin){location.href="admin.html";return;}}catch{}abrirAdmin();};
+ const pedeEntrar=new URLSearchParams(location.search).get("entrar");if(pedeEntrar==="admin")abrirAdmin();else if(pedeEntrar!==null)abrirEntrar();
+ // senha esquecida: a pessoa pede, o administrador manda o link e ela cria outra
+ $("admForm").addEventListener("submit",async e=>{
+  e.preventDefault();const b=e.target.querySelector(".btn");b.disabled=true;$("admErro").textContent="";
+  try{await servidor("entrar-admin",{senha:$("admSenha").value});location.href="admin.html";}catch(x){$("admErro").textContent=x.message;$("admSenha").select();}finally{b.disabled=false;}
+ });
+ const TEXTOS={cliente:["Recuperar a senha","Escreva o telefone do seu cadastro. Mandamos no WhatsApp dele um link para você criar uma senha nova.","Pedir o link","Se esse telefone tiver cadastro, o link chega no WhatsApp dele. O link vale por 24 horas."],
+  admin:["Recuperar a senha master","Escreva o número do administrador. Mandamos um código para o e-mail dele.","Mandar o código",""]};
+ let master=false,pedido="";const abrirEsqueci=(tipo,tel)=>{master=tipo==="admin";["esqTitulo","esqTexto","esqPedir","esqFim"].forEach((id,i)=>$(id).textContent=TEXTOS[tipo][i]);$("esqTel").value=tel;$("esqErro").textContent="";$("esqForm").hidden=false;$("esqOk").hidden=true;$("esqueci").showModal();$("esqTel").focus();};
+ $("entEsqueci").onclick=()=>{$("entrar").close();abrirEsqueci("cliente",$("entTel").value);};
+ $("admEsqueci").onclick=()=>{$("entrarAdm").close();abrirEsqueci("admin","");};
+ $("esqForm").addEventListener("submit",async e=>{
+  e.preventDefault();const b=e.target.querySelector(".btn");b.disabled=true;$("esqErro").textContent="";
+  try{const r=await servidor(master?"esqueci-master":"esqueci",{telefone:$("esqTel").value});if(master){pedido=r.pedido;$("esqueci").close();abrirNova();return;}$("esqForm").hidden=true;$("esqOk").hidden=false;$("esqOk").focus();}catch(x){$("esqErro").textContent=x.message;}finally{b.disabled=false;}
+ });
+ let codigo="";const abrirNova=()=>{$("novTitulo").textContent=pedido?"Criar senha master nova":"Criar senha nova";$("novMaster").hidden=!pedido;["novCodigo","novUma","novDuas"].forEach(i=>$(i).value="");$("novErro").textContent="";$("novaSenha").showModal();$(pedido?"novCodigo":"novUma").focus();};
+ const lerCodigo=()=>{const m=/^#nova-senha=([\w-]+)$/.exec(location.hash);if(!m)return;codigo=m[1];pedido="";history.replaceState(null,"",location.pathname);document.querySelectorAll("dialog[open]").forEach(d=>d.close());abrirNova();};
+ lerCodigo();addEventListener("hashchange",lerCodigo);
+ $("novForm").addEventListener("submit",async e=>{
+  e.preventDefault();const b=e.target.querySelector(".btn"),a=$("novUma").value;$("novErro").textContent="";
+  if(pedido&&$("novCodigo").value.replace(/\D/g,"").length!==8){$("novErro").textContent="O código tem 8 números.";$("novCodigo").focus();return;}
+  if(a.length<8){$("novErro").textContent="Crie uma senha com pelo menos 8 caracteres.";$("novUma").focus();return;}
+  if(a!==$("novDuas").value){$("novErro").textContent="As duas senhas estão diferentes.";$("novDuas").focus();return;}
+  b.disabled=true;try{const r=await(pedido?servidor("senha-master",{pedido,codigo:$("novCodigo").value,senha:a}):servidor("nova-senha",{codigo,senha:a}));location.href=r.admin?"admin.html":"painel.html";}catch(x){$("novErro").textContent=x.message;}finally{b.disabled=false;}
+ });
  $("entForm").addEventListener("submit",async e=>{
   e.preventDefault();const b=e.target.querySelector(".btn");b.disabled=true;$("entErro").textContent="";
   try{await servidor("entrar",{telefone:$("entTel").value,senha:$("entSenha").value});location.href=painelDe();}catch(x){$("entErro").textContent=x.message;$("entSenha").focus();}finally{b.disabled=false;}
