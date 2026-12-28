@@ -58,6 +58,7 @@ with banco() as b:
         b.execute("CREATE TABLE IF NOT EXISTS " + t)
     for coluna in ("quando REAL", "plano TEXT"):  # sem plano: encarte do teste grátis
         if coluna.split()[0] not in {x["name"] for x in b.execute("PRAGMA table_info(pedidos)")}: b.execute("ALTER TABLE pedidos ADD COLUMN " + coluna)
+    if "ideia" not in {x["name"] for x in b.execute("PRAGMA table_info(fundos)")}: b.execute("ALTER TABLE fundos ADD COLUMN ideia TEXT")  # tema que o cliente escreveu para a IA criar
     if "meses" not in {x["name"] for x in b.execute("PRAGMA table_info(contratos)")}: b.execute("ALTER TABLE contratos ADD COLUMN meses INTEGER DEFAULT 1")  # 12 no plano anual
     if "admin" not in {x["name"] for x in b.execute("PRAGMA table_info(clientes)")}: b.execute("ALTER TABLE clientes ADD COLUMN admin INTEGER DEFAULT 0")  # ligado só por ferramentas/administrador.py
 
@@ -94,7 +95,7 @@ def estado(b, c):
     boas = opcoes_boas(b); nomes |= {f"opcoes/{o['arquivo']}": o["nome"] for g in boas.values() for o in g}
     opcoes = {chave(n): [f"opcoes/{o['arquivo']}" for o in boas[grupo(n)]] for p in pedidos for n in map(nome_do_item, p["itens"]) if grupo(n) in boas}
     return {"admin": bool(c["admin"]), "mercado": c["mercado"], "inicio": c["inicio"] * 1000, "agora": time.time() * 1000, "perfil": json.loads(c["perfil"]) if c["perfil"] else None, "ia": ia.ligada(), "assinatura": situacao(b, c),
-            "faz_fundo": ia.faz_fundo(), "fundos_restam": fundos_restam(b, c), "fundos": [{"src": f"fundos/{f['arquivo']}", "tema": f["tema"]} for f in b.execute("SELECT * FROM fundos WHERE cliente=? AND arquivo<>'' ORDER BY id", (c["id"],))],
+            "faz_fundo": ia.faz_fundo(), "fundos_restam": fundos_restam(b, c), "fundos": [{"src": f"fundos/{f['arquivo']}", "tema": f["tema"], "proprio": bool(f["ideia"])} for f in b.execute("SELECT * FROM fundos WHERE cliente=? AND arquivo<>'' ORDER BY id", (c["id"],))],
             "pedidos": pedidos, "opcoes": opcoes, "fotos": fotos, "nomes": {v: nomes[v] for v in [*fotos.values(), *(o for l in opcoes.values() for o in l)] if v in nomes}}
 
 
@@ -515,6 +516,12 @@ def perfil(d, b, c):
     b.execute("UPDATE clientes SET perfil=? WHERE id=?", (json.dumps(p), c["id"]))
 
 
+def fundo_dele(d, b, c):
+    fundo = d.get("fundo") or ""
+    if fundo and not (isinstance(fundo, str) and b.execute("SELECT 1 FROM fundos WHERE cliente=? AND arquivo<>'' AND 'fundos/'||arquivo=?", (c["id"], fundo)).fetchone()): raise Erro("Fundo não encontrado.", 404)
+    return fundo
+
+
 def so_pago(tema, plano):
     if tema.strip().lower() == "personalizado" and not plano: raise Erro("O tema Personalizado faz parte dos planos pagos.", 402)
 
@@ -531,7 +538,7 @@ def pedido(d, b, c):
     try: de, ate = date.fromisoformat(d["de"]), date.fromisoformat(d["ate"])
     except (KeyError, TypeError, ValueError): raise Erro("Escolha o período de validade.") from None
     if ate < de: raise Erro("O último dia precisa ser depois do primeiro.")
-    p = {"nome": texto(d, "nome", 80, "Dê um nome para o encarte."), "itens": itens, "max": maximo, "de": de.isoformat(), "ate": ate.isoformat()} | {k: texto(d, k, 60, "Escolha tema, cor e letra.") for k in ("tema", "cor", "letra")}
+    p = {"nome": texto(d, "nome", 80, "Dê um nome para o encarte."), "itens": itens, "max": maximo, "de": de.isoformat(), "ate": ate.isoformat()} | {k: texto(d, k, 60, "Escolha tema, cor e letra.") for k in ("tema", "cor", "letra")} | {"fundo": fundo_dele(d, b, c)}
     so_pago(p["tema"], atual)
     b.execute("INSERT INTO pedidos(cliente,dados,quando,plano) VALUES(?,?,?,?)", (c["id"], json.dumps(p), time.time(), plano))
     # o que ainda não tem foto recebe a do acervo ou a que a IA já achou antes
@@ -553,8 +560,7 @@ def vestir(b, id, p): b.execute("UPDATE pedidos SET dados=? WHERE id=?", (json.d
 
 def visual(d, b, c):
     """Troca tema, cor e fundo de um encarte que já existe. Não conta como encarte novo."""
-    p = meu_pedido(d, b, c); fundo = d.get("fundo") or ""
-    if fundo and not (isinstance(fundo, str) and b.execute("SELECT 1 FROM fundos WHERE cliente=? AND arquivo<>'' AND 'fundos/'||arquivo=?", (c["id"], fundo)).fetchone()): raise Erro("Fundo não encontrado.", 404)
+    p = meu_pedido(d, b, c); fundo = fundo_dele(d, b, c)
     if d.get("tema") != p["tema"] and isinstance(d.get("tema"), str): so_pago(d["tema"], plano_atual(b, c))
     vestir(b, d["id"], p | {k: texto(d, k, 60, "Escolha tema e cor.") for k in ("tema", "cor")} | {"fundo": fundo})
 
@@ -588,26 +594,56 @@ def com_ia(faz, desligada):
     except (anthropic.APIConnectionError, openai.APIConnectionError, ValueError, StopIteration, KeyError, OSError) as e: print("IA falhou:", repr(e), file=sys.stderr); raise Erro("A IA não respondeu agora. Tente de novo.", 502) from e
 
 
-def criar_fundo(d, c):
-    """Um cenário só deste cliente. A vaga é reservada antes, para cliques repetidos não passarem do limite, e devolvida se a IA falhar."""
-    cores, desligada = d.get("cores") or [], "A criação de fundos com a IA ainda não foi ligada."
+def as_cores(d):
+    cores = d.get("cores") or []
     if not isinstance(cores, list) or len(cores) > 3 or not all(isinstance(x, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", x) for x in cores): raise Erro("Cores inválidas.")
+    return cores
+
+
+SEM_FUNDO = "A criação de fundos com a IA ainda não foi ligada."
+
+
+def reservar_fundo(b, c, tema, ideia=""):
+    """A vaga é reservada antes, para cliques repetidos não passarem do limite, e devolvida se a IA falhar."""
+    if not ia.faz_fundo(): raise Erro(SEM_FUNDO, 503)
+    if not fundos_restam(b, c) or b.execute("SELECT COUNT(*) FROM fundos WHERE quando>?", (time.time() - 86400,)).fetchone()[0] >= FUNDOS_DIA: raise Erro("O limite de fundos com a IA foi atingido.", 429)
+    return b.execute("INSERT INTO fundos(cliente,tema,arquivo,quando,ideia) VALUES(?,?,'',?,?)", (c["id"], tema, time.time(), ideia)).lastrowid
+
+
+def desenhar_fundo(vaga, tema, cores, ideia=""):
+    """Fora da trava do banco, porque a IA demora."""
+    try:
+        im = com_ia(lambda: ia.criar_fundo(tema, cores, ideia), SEM_FUNDO); arquivo = secrets.token_hex(8) + ".webp"; im.save(FUNDOS / arquivo, quality=88, method=3); return arquivo
+    except BaseException as e:
+        with banco() as b: b.execute("DELETE FROM fundos WHERE id=?", (vaga,))
+        if ideia and isinstance(e.__cause__, openai.BadRequestError): raise Erro("A IA não aceitou essa descrição. Escreva de outro jeito, sem marcas nem pessoas famosas.") from e
+        raise
+
+
+def criar_fundo(d, c):
+    """Um cenário só deste cliente, para um encarte que já existe."""
+    cores = as_cores(d)
     with banco() as b:
         p = meu_pedido(d, b, c)
-        if not ia.faz_fundo(): raise Erro(desligada, 503)
         if not plano_atual(b, c): raise Erro("O fundo exclusivo faz parte dos planos pagos.", 402)
-        if not fundos_restam(b, c) or b.execute("SELECT COUNT(*) FROM fundos WHERE quando>?", (time.time() - 86400,)).fetchone()[0] >= FUNDOS_DIA: raise Erro("O limite de fundos com a IA foi atingido.", 429)
-        vaga = b.execute("INSERT INTO fundos(cliente,tema,arquivo,quando) VALUES(?,?,'',?)", (c["id"], p["tema"], time.time())).lastrowid
-    try:
-        im = com_ia(lambda: ia.criar_fundo(p["tema"], cores), desligada); arquivo = secrets.token_hex(8) + ".webp"; im.save(FUNDOS / arquivo, quality=88, method=3)
-    except BaseException:
-        with banco() as b: b.execute("DELETE FROM fundos WHERE id=?", (vaga,))
-        raise
+        vaga = reservar_fundo(b, c, p["tema"])
+    arquivo = desenhar_fundo(vaga, p["tema"], cores)
     with banco() as b:
         b.execute("UPDATE fundos SET arquivo=? WHERE id=?", (arquivo, vaga))
         agora = meu_pedido(d, b, c)  # o cliente pode ter mudado o encarte enquanto a IA trabalhava
         if agora["tema"] == p["tema"]: vestir(b, d["id"], agora | {"fundo": f"fundos/{arquivo}"})
         return estado(b, c)
+
+
+def criar_tema(d, c):
+    """O cliente descreve o tema e a IA cria o cenário no modelo do encarte. Só no plano Completo. Fica guardado para os próximos encartes."""
+    nome, ideia, cores = texto(d, "nome", 24, "Dê um nome curto para o tema, com até 24 letras."), texto(d, "ideia", 300, "Escreva como você quer o tema, em até 300 letras."), as_cores(d)
+    with banco() as b:
+        x = plano_atual(b, c)
+        if not x or x["plano"] != "Completo": raise Erro("O tema personalizado com IA é do plano Completo.", 402)
+        vaga = reservar_fundo(b, c, nome, ideia)
+    arquivo = desenhar_fundo(vaga, nome, cores, ideia)
+    with banco() as b: b.execute("UPDATE fundos SET arquivo=? WHERE id=?", (arquivo, vaga)); return estado(b, c) | {"criado": f"fundos/{arquivo}"}
 
 
 def buscar_foto(d, c):
@@ -637,7 +673,7 @@ def buscar_foto(d, c):
 
 ADMIN = {"admin-liberar": admin_liberar, "admin-senha": admin_senha, "admin-foto": admin_foto}
 ABERTAS, FECHADAS = {"cadastro": cadastro, "entrar": entrar, "entrar-admin": entrar_admin, "esqueci": esqueci, "nova-senha": nova_senha, "esqueci-master": esqueci_master, "senha-master": senha_master}, {"perfil": perfil, "pedido": pedido, "visual": visual, "foto": foto}
-DEMORADAS = {"buscar-foto": buscar_foto, "criar-fundo": criar_fundo, "admin-email": admin_email} | {k: (lambda d, c, f=f: cobrar(f, d, c)) for k, f in {"assinar": assinar, "conferir-plano": conferir_plano, "cancelar-plano": cancelar_plano}.items()}  # fora da trava do banco
+DEMORADAS = {"buscar-foto": buscar_foto, "criar-fundo": criar_fundo, "criar-tema": criar_tema, "admin-email": admin_email} | {k: (lambda d, c, f=f: cobrar(f, d, c)) for k, f in {"assinar": assinar, "conferir-plano": conferir_plano, "cancelar-plano": cancelar_plano}.items()}  # fora da trava do banco
 
 
 class Pagina(SimpleHTTPRequestHandler):

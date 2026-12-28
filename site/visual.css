@@ -49,3 +49,16 @@
 .f-propria .c .semfoto{top:160px}
 #arte.f-propria.t-esq #a-marca{left:566px;top:36px;width:410px;height:206px;border-radius:50%;border-width:7px}.f-propria #a-marca img{width:284px;height:138px}
 .sua-logo{font-size:44px;font-weight:900;line-height:.95;letter-spacing:-.03em;text-align:center;color:var(--tinta)}.sua-logo b{display:block;color:var(--borda);font-size:49px}
+
+/* story 9:16 de um produto: as mesmas peças do encarte em outra posição */
+.oficina{position:fixed;left:-6000px;top:0;width:1080px;height:1920px;overflow:hidden;pointer-events:none}
+#arte.em-story{width:1080px;height:1920px}
+#arte.em-story #a-fundo{width:1080px;height:1920px}
+#arte.em-story #a-topo{left:136px;top:72px;transform:scale(1.75);transform-origin:0 0}
+#arte.em-story #a-marca,#arte.em-story #a-feito{display:none}
+#arte.em-story #a-data{left:90px;top:596px;width:900px;height:64px;border-radius:32px}
+#arte.em-story #grade{left:175px;top:690px;transform:scale(2.9);transform-origin:0 0}
+#arte.em-story #grade .c{left:0;top:0}
+#arte.em-story #a-rodape{left:40px;top:1690px;width:1000px;height:176px;border-radius:34px}
+#arte.em-story #a-logo{left:28px;width:330px;height:170px}#arte.em-story #a-logo img{max-width:320px;max-height:150px}#arte.em-story #a-logo span{max-width:330px}
+#arte.em-story #a-info{left:370px;top:0;width:610px;height:170px;gap:14px}

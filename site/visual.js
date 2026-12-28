@@ -3,7 +3,7 @@ const Visual=(()=>{
 const PASTA="encarte/temas/",ORIGINAL={fundo:"encarte/fundo.webp",titulo:"encarte/titulo.webp"};
 // forma: desenho do cartão. topo: título no centro, ou de lado com a logo em destaque. cores: principal e destaque
 const VISUAIS={
- semana:{forma:"vitrine",topo:"esq",cores:["#b91c1c","#facc15"]},anonovo:{forma:"classica",topo:"centro"},carnaval:{forma:"selo",topo:"centro",cores:["#7e1896","#fbbf24"]},
+ semana:{forma:"vitrine",topo:"esq",cores:["#0b6b34","#ff9a2e"],lisa:1},destaque:{forma:"etiqueta",topo:"dir",cores:["#0a3f94","#ffd21f"]},mega:{forma:"vitrine",topo:"esq",cores:["#b91c1c","#facc15"]},anonovo:{forma:"classica",topo:"centro"},carnaval:{forma:"selo",topo:"centro",cores:["#7e1896","#fbbf24"]},
  mulher:{forma:"etiqueta",topo:"centro",cores:["#6d28b4","#e3c4ff"]},consumidor:{forma:"vitrine",topo:"dir",cores:["#0b5a63","#ffb020"]},pascoa:{forma:"selo",topo:"centro",cores:["#5b3216","#f6c667"]},
  maes:{forma:"etiqueta",topo:"esq",cores:["#b3154f","#ffb3cf"]},namorados:{forma:"selo",topo:"dir",cores:["#a30f24","#ffd0d6"]},saojoao:{forma:"classica",topo:"centro",cores:["#b4320a","#ffcf33"]},
  pais:{forma:"reta",topo:"esq",cores:["#16323f","#ff9f43"]},cliente:{forma:"etiqueta",topo:"dir",cores:["#04603a","#ffd24a"]},criancas:{forma:"selo",topo:"centro",cores:["#1565c0","#ffd21f"]},
@@ -12,13 +12,15 @@ const VISUAIS={
  horta:{forma:"feira",topo:"esq",cores:["#176317","#ffc52e"],sob:"#3a1600",lisa:1},hortiterca:{forma:"vitrine",topo:"dir",cores:["#0b5d2e","#ffd21f"],sob:"#ffffff",lisa:1},hortiquarta:{forma:"etiqueta",topo:"esq",cores:["#b91616","#ffd21f"],sob:"#ffffff",lisa:1},
  geladas:{forma:"gelo",topo:"dir",cores:["#0a4a9c","#ffd21f"],sob:"#0a2f66",lisa:1},festival:{forma:"selo",topo:"dir",cores:["#6a1291","#22d3e6"],sob:"#04303a",lisa:1},adega:{forma:"reta",topo:"esq",cores:["#5c0f1f","#e3bd62"],sob:"#4a0d18",lisa:1},
  propria:{forma:"propria",topo:"esq",cores:["#14284b","#f58a1f"]}};
-const PALAVRAS=[[/^personalizado$/,"propria"],
+const PALAVRAS=[[/^personalizado$/,"propria"],[/^mega ofertas?$/,"mega"],[/destaque/,"destaque"],
  // o título destes traz o dia escrito na arte: só vale para o nome certo
  [/^segunda e terca d[ao] (horta|hortifruti)$/,"horta"],[/^terca d[ao] hortifruti$/,"hortiterca"],[/^quarta d[ao] hortifruti$/,"hortiquarta"],[/adega|\bvinhos?\b|destilad/,"adega"],[/festival de bebida/,"festival"],[/bebida|cerveja/,"geladas"],
  [/ano novo|reveillon|confraternizacao/,"anonovo"],[/carnaval/,"carnaval"],[/mulher/,"mulher"],[/consumidor/,"consumidor"],[/pascoa|sexta-feira santa|paixao/,"pascoa"],[/\bmaes\b|\bmae\b/,"maes"],[/namorad/,"namorados"],
  [/sao joao|junin|santo antonio|sao pedro|arraia/,"saojoao"],[/dia dos pais|\bpai\b/,"pais"],[/cliente/,"cliente"],[/crianca/,"criancas"],[/halloween|bruxas/,"halloween"],[/black/,"blackfriday"],[/natal/,"natal"],
  [/trabalh/,"trabalho"],[/independencia|republica|tiradentes|brasil/,"brasil"],[/aniversario/,"aniversario"]];
 const temaDe=nome=>{const n=nome.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();return (PALAVRAS.find(([r])=>r.test(n))||[0,"semana"])[1];};
+// o cenário junino serve para Santo Antônio, São Pedro e festa junina, mas a arte "São João" só para o São João
+const tituloDe=(nome,slug)=>slug==="saojoao"&&!/s[aã]o jo[aã]o/i.test(nome.normalize("NFC"))?"semana":slug;
 const mini=nome=>`${PASTA}mini-${temaDe(nome)}.webp`;
 
 // contas de cor
@@ -133,10 +135,11 @@ function repintarDuas(src,a,b,claridade,frutas=[]){
 const MEIO=[.3,.36,.42,.48,.54,.6,.66,.72,.78,.84,.9].map(y=>[.5,y]),FITA=[[.4,.77],[.45,.78],[.5,.78],[.55,.78],[.6,.77]];
 
 /* tudo o que o encarte precisa para se vestir: variáveis de cor, imagens e formato */
-async function montar({tema,cor,logo,fundo}){
- const slug=temaDe(tema),v=VISUAIS[slug],novo=slug==="anonovo",da=logo?await coresDaLogo(logo):null;
- const r={slug,forma:v.forma,topo:logo?v.topo:"centro",filtro:"",vars:{},fundo:novo?ORIGINAL.fundo:`${PASTA}fundo-${slug}.webp`,titulo:novo?ORIGINAL.titulo:`${PASTA}titulo-${slug}.webp`};
- const marca=cor==="marca"&&da?da.cores:null;
+// proprio: tema que o cliente descreveu para a IA. Usa o modelo Ofertas em destaque e tira as cores do cenário criado
+async function montar({tema,cor,logo,fundo,proprio}){
+ const slug=proprio?"destaque":temaDe(tema),v=VISUAIS[slug],novo=slug==="anonovo",da=logo?await coresDaLogo(logo):null;
+ const r={slug,forma:v.forma,topo:logo?v.topo:"centro",filtro:"",vars:{},fundo:novo?ORIGINAL.fundo:`${PASTA}fundo-${slug}.webp`,titulo:novo?ORIGINAL.titulo:`${PASTA}titulo-${tituloDe(tema,slug)}.webp`};
+ const marca=cor==="marca"&&da?da.cores:proprio&&fundo&&(cor==="tema"||cor==="marca")?(await coresDaLogo(fundo)).cores:null;
  if(novo){
   if(marca){const h=hsl(...rgb(marca[0])),giro=h[3]<.06?"hue-rotate(0deg) saturate(0)":`hue-rotate(${Math.round((h[0]-212+540)%360-180)}deg) saturate(1.5)`;r.vars={...paleta(marca),"--giro-cor":giro};}
   else r.vars=CORES[cor]||{};

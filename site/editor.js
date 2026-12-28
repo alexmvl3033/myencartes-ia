@@ -7,7 +7,7 @@ const PRODUTOS=[
  ["arroz","ARROZ ACHEI\nPARB. 1KG","3,99",26.4,11,199.2,168],["acucar","AÇÚCAR ECOÇUCAR\nCRISTAL 1KG","3,19",30,11,192,168],["macarrao","MACARRÃO BONSABOR\nESPAG. 400G","1,85",10,28.1,232,150.9],["cafe","CAFÉ PURO\nA VÁCUO 250G","11,99",41.2,11,169.7,168],
  ["flocao","FLOCÃO DE MILHO\nDONA CLARA 500G","1,69",43.1,11,165.8,168],["oleo","ÓLEO DE SOJA\nLIZA 900ML","8,79",60.1,11,131.9,168],["feijao","FEIJÃO DONA DÊ\nCARIOCA 1KG","7,99",24,11,204,168],["batata","BATATA PRÉ-FRITA\nEASY CHEF 2KG","22,49",23.3,11,205.5,168],
  ["coquinho","BISC. COQUINHO\nCOELHO 300G","3,99",22.1,11,207.8,168],["sortido","BISC. SORTIDO\nDOCE COELHO 300G","3,99",19.3,11,213.4,168],["achocolatado","ACHOC. NESCAU\nPRONTINHO 180ML","1,99",15.2,11,221.5,168],["creme","CREME CULINÁRIO\nMOCOCA 200G","2,19",20.1,11,211.8,168]];
-const DATA="OFERTAS VÁLIDAS ATÉ 31 DE DEZEMBRO",FAIXA="DE ANO NOVO",SITE="my.encartes",SUA="SEU <b>MERCADO</b>";
+const DATA="OFERTAS VÁLIDAS ATÉ 31 DE DEZEMBRO",FAIXA=TEMAS["Ano Novo"],SITE="my.encartes",SUA="SEU <b>MERCADO</b>";
 
 const mini=(id,src,cl="")=>{const d=document.createElement("div");d.id="m-"+id;d.className=cl;d.innerHTML=`<img src="${PASTA+src}.webp" alt="">`;midia.append(d);};
 mini("fundo","fundo","fundo");mini("titulo","titulo","capa");
@@ -59,7 +59,7 @@ const LOGO=$("#a-logo").innerHTML,barra=$("#tamanho"),marcar=(attr,v)=>document.
 function mudarCor(c){cor=c;marcar("cor",c);return vestir();}
 // tema e cor: a mesma roupa vale para o encarte e para os stories
 let tema="Ano Novo",cor="tema",veste=null,troca=0,sua=false;
-const faixa=()=>TEMAS[tema]||"DO SEU MERCADO";
+const faixa=()=>faixaDe(tema);
 function escrever(svg,t){const f=svg.querySelector("text");svg.querySelector("textPath").textContent=t;f.setAttribute("font-size",58);const w=f.getComputedTextLength();if(w>415)f.setAttribute("font-size",58*415/w);}
 function rodapeLogo(){$("#a-logo").innerHTML=sua||veste&&veste.slug==="propria"?SUA:LOGO;}
 function aplicar(r){
@@ -75,7 +75,7 @@ async function vestir(suave){
  if(n!==troca)return;aplicar(r);
  if(suave&&!matchMedia("(prefers-reduced-motion:reduce)").matches)[folha,...cenas].forEach((e,i)=>e.animate([{opacity:.15,scale:.95},{opacity:1,scale:1}],{duration:460,delay:i*70,easing:"cubic-bezier(.2,.8,.2,1)",fill:"backwards"}));
 }
-const fila=$("#temas"),NOMES=["Personalizado",...new Set(["Ano Novo","São João","Dia das Mães","Dia dos Namorados",...Object.keys(TEMAS)])];
+const fila=$("#temas"),NOMES=["Personalizado",...new Set(["Ano Novo","Ofertas da semana","Ofertas em destaque","São João","Dia das Mães","Dia dos Namorados",...Object.keys(TEMAS)])];
 fila.innerHTML=NOMES.map(n=>`<button type="button" data-tema="${n}"><img src="${Visual.mini(n)}" alt="" loading="lazy">${n}</button>`).join("");
 function marcarTema(){marcar("tema",tema);$(".ed-arquivo").textContent=tema==="Personalizado"?"Encarte personalizado":"Encarte: "+tema;const b=fila.querySelector(".sel");fila.scrollTo({left:b.offsetLeft-(fila.clientWidth-b.offsetWidth)/2,behavior:"smooth"});}
 function mudarTema(t){tema=t;cor="tema";marcar("cor",cor);marcarTema();return vestir(true);}

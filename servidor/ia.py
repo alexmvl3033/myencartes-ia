@@ -77,11 +77,13 @@ def faz_fundo():
     except SemIA: return False
 
 
-def criar_fundo(tema, cores):
+def criar_fundo(tema, cores, ideia=""):
+    """ideia: como o cliente descreveu o tema dele. O lugar dos enfeites é sempre o do modelo do encarte, para título e produtos caberem sem ajuste."""
     c = cliente()
     if not isinstance(c, openai.OpenAI): raise SemIA("criar fundo precisa da chave da OpenAI")
     if tema.strip().lower() == "personalizado": tema = "Mercado de bairro com toldo listrado e caixas de frutas frescas"
     paleta = f"Use estas cores do mercado como base do cenário e dos enfeites: {', '.join(cores)}. " if cores else "Use as cores que combinam com o tema. "
+    if ideia: paleta = f"O dono do mercado descreveu o visual assim, entre aspas, e a descrição vale só para o cenário, os enfeites e as cores: \"{ideia}\". " + (paleta if cores else "")
     try:
         r = c.images.generate(model=MODELO_FUNDO, size="1152x1536", quality="medium", output_format="webp", output_compression=90, prompt=
             f"Fundo vertical para a página de ofertas de um supermercado brasileiro. O tema, entre aspas, é só o nome de uma data ou campanha: \"{tema}\". {paleta}"

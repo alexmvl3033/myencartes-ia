@@ -15,13 +15,23 @@ const precoHTML=(a,b)=>{ // a e b são só números
 };
 const NOME_COR=c=>({tema:"Cores do tema",marca:"Cores da minha marca"})[c]||c[0].toUpperCase()+c.slice(1),corDe=nome=>Object.keys(CORES).find(c=>NOME_COR(c)===nome)||"tema";
 const TINTAS={tema:"conic-gradient(#ef4444,#facc15,#22c55e,#3b82f6,#a855f7,#ef4444)",marca:"linear-gradient(135deg,#fff 50%,#38bdf8 50%)",azul:"#0ea5e9",vermelho:"#dc2626",verde:"#16a34a",roxo:"#9333ea",amarelo:"#facc15",laranja:"#f97316",rosa:"#ec4899"};
-// tema: o que vai escrito na faixa do título
-const TEMAS={"Ofertas da semana":"DA SEMANA",
- "Segunda e Terça da Horta":"TUDO FRESQUINHO","Terça do Hortifruti":"FRUTAS E VERDURAS","Quarta do Hortifruti":"DIA DE FEIRA","Bebidas Geladas":"PREÇO GELADO","Festival de Bebidas":"NO FIM DE SEMANA","Ofertas da Adega":"VINHOS E DESTILADOS",
- "Ano Novo":"DE ANO NOVO","Carnaval":"DE CARNAVAL","Dia da Mulher":"DIA DA MULHER","Dia do Consumidor":"DO CONSUMIDOR","Páscoa":"DE PÁSCOA","Dia das Mães":"DIA DAS MÃES","Dia dos Namorados":"DOS NAMORADOS","São João":"DE SÃO JOÃO","Dia dos Pais":"DIA DOS PAIS","Dia do Cliente":"DIA DO CLIENTE","Dia das Crianças":"DIA DAS CRIANÇAS","Halloween":"DE HALLOWEEN","Black Friday":"BLACK FRIDAY","Natal":"DE NATAL","Aniversário da loja":"DE ANIVERSÁRIO"};
+// tema: o que vai escrito na faixa. O texto completa o título e nunca repete uma palavra dele
+const TEMAS={"Ofertas da semana":"APROVEITE","Ofertas em destaque":"ESCOLHIDAS PARA VOCÊ","Mega Ofertas":"PREÇO BAIXO",
+ "Segunda e Terça da Horta":"TUDO FRESQUINHO","Terça do Hortifruti":"SAÚDE NA MESA","Quarta do Hortifruti":"DIA DE FEIRA","Bebidas Geladas":"PARA BRINDAR","Festival de Bebidas":"CHAME A GALERA","Ofertas da Adega":"VINHOS E DESTILADOS",
+ "Ano Novo":"BOAS FESTAS","Carnaval":"CAIA NA FOLIA","Dia da Mulher":"COM CARINHO","Dia do Consumidor":"APROVEITE","Páscoa":"SABOR EM FAMÍLIA","Dia das Mães":"COM AMOR","Dia dos Namorados":"PARA CURTIR A DOIS","São João":"ARRAIÁ DA ECONOMIA","Dia dos Pais":"PARA O SEU HERÓI","Dia do Cliente":"VOCÊ MERECE","Dia das Crianças":"PARA A GAROTADA","Halloween":"SEM SUSTO NO PREÇO","Black Friday":"","Natal":"BOAS FESTAS","Aniversário da loja":"A FESTA É SUA"};
 // o que usa IA é só dos assinantes: coroa no botão e o aviso embaixo
-const COROA='<svg class="coroa" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18.500h18v2.500H3zM2 6.500l5 4L12 3l5 7.500 5-4-2 10H4z"/></svg>',soAssinante=(b,txt)=>{b.classList.add("premium");b.innerHTML=`${COROA}<span>${txt}<small>Apenas para assinantes</small></span>`;};
-const PROPRIO="Personalizado",faixaDe=t=>t===PROPRIO?"DO SEU MERCADO":TEMAS[t]||t.toUpperCase(); // o Personalizado é só dos planos pagos
+const COROA='<svg class="coroa" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18.500h18v2.500H3zM2 6.500l5 4L12 3l5 7.500 5-4-2 10H4z"/></svg>',soAssinante=(b,txt,quem="Apenas para assinantes")=>{b.classList.add("premium");b.innerHTML=`${COROA}<span>${txt}<small>${quem}</small></span>`;};
+const PROPRIO="Personalizado",semAcento=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim(); // o Personalizado é só dos planos pagos
+// o que a arte do título já diz em cada tema: a fita não pode repetir
+const NO_TITULO={anonovo:/ano novo/,carnaval:/carnaval/,mulher:/mulher/,consumidor:/consumidor/,pascoa:/pascoa/,maes:/\bmaes?\b/,namorados:/namorad/,saojoao:/sao joao/,pais:/\bpais?\b/,cliente:/cliente/,criancas:/crianca/,halloween:/halloween/,natal:/natal/,aniversario:/aniversario/,geladas:/bebida|gelad/,festival:/festival|bebida/,adega:/adega/,trabalho:/trabalh/,brasil:/feriado/,semana:/semana/,destaque:/destaque/,mega:/mega/};
+// na Black Friday e no Personalizado, a fita leva o nome do mercado. proprio: tema criado com a IA, que usa o título Ofertas em destaque
+const faixaDe=(t,mercado="Seu mercado",proprio=false)=>{
+ const slug=proprio?"destaque":Visual.temaDe(t);if(slug==="propria"||slug==="blackfriday")return mercado.toUpperCase();
+ const pronto=!proprio&&Object.keys(TEMAS).find(x=>semAcento(x)===semAcento(t));if(pronto)return TEMAS[pronto];
+ const livre=t.trim().replace(/^((mega|super)\s+)?(ofertas?|descontos?|promo[cç](ão|ões|ao|oes))(\s+(de|da|do|das|dos|em)(?=\s)|\s*$)\s*/i,"");
+ if(livre&&!NO_TITULO[slug].test(semAcento(livre)))return livre.toUpperCase();
+ return slug==="trabalho"?"PARA QUEM FAZ ACONTECER":TEMAS[Object.keys(TEMAS).find(x=>Visual.temaDe(x)===slug)]||"APROVEITE";
+};
 function lerLista(texto,max){
  let itens=texto.split("\n").map(x=>x.trim()).filter(Boolean);
  // lista numerada (1. Arroz, 2. Feijão…): o número não faz parte do nome

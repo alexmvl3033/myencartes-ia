@@ -1,6 +1,5 @@
 /* Transforma o encarte que está na tela em uma imagem JPG, lendo as posições reais de cada peça. */
 const encarteEmImagem=(()=>{
-const L=1081,A=1442;
 // mesmas contas do hue-rotate e do saturate do CSS, feitas aqui porque nem todo celular aceita filtro no canvas
 const vezes=(a,b)=>a.map((_,i)=>{const l=i/3|0,c=i%3;return a[l*3]*b[c]+a[l*3+1]*b[3+c]+a[l*3+2]*b[6+c];});
 function matriz(filtro){
@@ -17,6 +16,7 @@ function matriz(filtro){
 const peso=(c,p=c.fontWeight)=>/^"?Anton/.test(c.fontFamily)?400:p;
 const carregar=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src;});
 return async(arte,filtro,valido,S=1.5)=>{
+ const L=arte.offsetWidth,A=arte.offsetHeight; // encarte ou story
  const q=s=>arte.querySelector(s),svg=q("#a-gorro").cloneNode(true);
  svg.setAttribute("xmlns","http://www.w3.org/2000/svg");svg.setAttribute("viewBox","-60 -60 1020 720");svg.setAttribute("width",1020);svg.setAttribute("height",720);
  const chapeu=await carregar("data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(svg)));
@@ -59,7 +59,7 @@ return async(arte,filtro,valido,S=1.5)=>{
   g.putImageData(im,0,0);
  }
  foto(q("#a-fundo"),true);if(arte.dataset.fundo!=="ia")tingir();
- const topo=lugar(q("#a-topo")),u=462/900,festa=arte.classList.contains("anonovo"),[camada,separada]=folha();g=separada;
+ const topo=lugar(q("#a-topo")),u=topo.w/900,festa=arte.classList.contains("anonovo"),[camada,separada]=folha();g=separada;
  if(festa){const r=lugar(q("#a-bola")),cx=r.x+r.w/2,cy=r.y+r.h/2,f=g.createRadialGradient(r.x+r.w*.36,r.y+r.h*.28,0,r.x+r.w*.36,r.y+r.h*.28,r.w*.96);
   [[0,"#fff"],[.45,"#e6f6ff"],[.78,"#a9dcfb"],[1,"#6dbdf0"]].forEach(x=>f.addColorStop(...x));
   g.save();g.shadowColor="rgba(56,189,248,.75)";g.shadowBlur=50*S;g.fillStyle=f;g.beginPath();g.arc(cx,cy,r.w/2,0,7);g.fill();g.restore();}
