@@ -1,6 +1,6 @@
 /* Transforma o encarte que está na tela em uma imagem JPG, lendo as posições reais de cada peça. */
 const encarteEmImagem=(()=>{
-const L=1081,A=1442,S=1.5;
+const L=1081,A=1442;
 // mesmas contas do hue-rotate e do saturate do CSS, feitas aqui porque nem todo celular aceita filtro no canvas
 const vezes=(a,b)=>a.map((_,i)=>{const l=i/3|0,c=i%3;return a[l*3]*b[c]+a[l*3+1]*b[3+c]+a[l*3+2]*b[6+c];});
 function matriz(filtro){
@@ -16,7 +16,7 @@ function matriz(filtro){
 // a letra Anton só existe em um peso; pedir negrito deixaria borrada
 const peso=(c,p=c.fontWeight)=>/^"?Anton/.test(c.fontFamily)?400:p;
 const carregar=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src;});
-return async(arte,filtro,valido)=>{
+return async(arte,filtro,valido,S=1.5)=>{
  const q=s=>arte.querySelector(s),svg=q("#a-gorro").cloneNode(true);
  svg.setAttribute("xmlns","http://www.w3.org/2000/svg");svg.setAttribute("viewBox","-60 -60 1020 720");svg.setAttribute("width",1020);svg.setAttribute("height",720);
  const chapeu=await carregar("data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(svg)));
@@ -91,3 +91,17 @@ return async(arte,filtro,valido)=>{
  return new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(Error("imagem vazia")),"image/jpeg",.93));
 };
 })();
+/* Põe a imagem do encarte em uma folha A4 (PDF), centralizada e com 5 mm de margem, que é o que as impressoras comuns alcançam. */
+async function encarteEmPDF(imagem){
+ const foto=new Uint8Array(await imagem.arrayBuffer()),b=await createImageBitmap(imagem),W=595.28,H=841.89,m=14.17;
+ const z=Math.min((W-2*m)/b.width,(H-2*m)/b.height),w=b.width*z,h=b.height*z,n=x=>x.toFixed(2);
+ const desenho=`q ${n(w)} 0 0 ${n(h)} ${n((W-w)/2)} ${n((H-h)/2)} cm /F Do Q`,cod=new TextEncoder(),partes=[],pos=[];let t=0;
+ const por=x=>{if(typeof x==="string")x=cod.encode(x);partes.push(x);t+=x.length;},obj=(i,...x)=>{pos[i]=t;por(i+" 0 obj\n");x.forEach(por);por("\nendobj\n");};
+ por("%PDF-1.4\n");
+ obj(1,"<</Type/Catalog/Pages 2 0 R>>");obj(2,"<</Type/Pages/Kids[3 0 R]/Count 1>>");
+ obj(3,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</XObject<</F 4 0 R>>>>/Contents 5 0 R>>`);
+ obj(4,`<</Type/XObject/Subtype/Image/Width ${b.width}/Height ${b.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${foto.length}>>\nstream\n`,foto,"\nendstream");
+ obj(5,`<</Length ${desenho.length}>>\nstream\n${desenho}\nendstream`);
+ const x=t;por("xref\n0 6\n0000000000 65535 f \n"+pos.slice(1).map(p=>String(p).padStart(10,"0")+" 00000 n \n").join("")+`trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);
+ return new Blob(partes,{type:"application/pdf"});
+}

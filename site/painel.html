@@ -36,7 +36,7 @@ input,select,textarea{width:100%;padding:13px;border-radius:12px;border:1px soli
 @media(max-width:560px){#fotLista li{grid-template-columns:76px 1fr}#fotLista .btn{grid-column:2;justify-self:start}}
 #premium{text-align:center;border-color:#38bdf8;box-shadow:0 0 70px rgba(56,189,248,.45)}#premium h2{font-size:28px;line-height:1.2}
 #premium svg:not(.fechar-janela *){width:62px;height:62px;margin-bottom:12px;color:#38bdf8}
-#premium.cheio .btn,#premium.cheio #preOpcoes p{display:none}#preOpcoes p{margin:10px 0 0;font-weight:700;color:#fff}#preOpcoes p b{color:#facc15}#preOpcoes small{display:block;font-size:14px;font-weight:600;margin-top:3px}#pagTeste{color:#fde68a;font-weight:700}#pagErro,#gerErro{color:#fca5a5;font-weight:700}#pagErro:empty,#gerErro:empty{margin:0}#pagValor{font-size:18px;color:#fff}#pagEspera{text-align:center}#pagEspera .btn{display:block;margin-top:18px;text-decoration:none}
+#premium.cheio .btn,#premium.cheio #preOpcoes p{display:none}#preOpcoes p{margin:10px 0 0;font-weight:700;color:#fff}#preOpcoes p b{color:#facc15}#preOpcoes .ofe{font-size:22px;color:#facc15;margin:0}#preOpcoes .ofe span:last-child{display:block;color:#fff;font-size:17px;margin-top:8px}#preOpcoes .fogo b{color:#fff}#preOpcoes small{display:block;font-size:14px;font-weight:600;margin-top:3px}#pagTeste{color:#fde68a;font-weight:700}#pagErro,#gerErro{color:#fca5a5;font-weight:700}#pagErro:empty,#gerErro:empty{margin:0}#pagValor{font-size:18px;color:#fff}#pagEspera{text-align:center}#pagEspera .btn{display:block;margin-top:18px;text-decoration:none}
 .voltar{background:none;border:0;color:#cbd5e1;font-size:16px;padding:12px;cursor:pointer;text-decoration:underline}
 @media(max-width:560px){.dupla{grid-template-columns:1fr}#lista li{align-items:flex-start;flex-direction:column}#lista em{text-align:left}header .marca{font-size:24px}main .btn{width:100%}}
 #arte *{transition:none!important}
@@ -111,7 +111,7 @@ fieldset{border:0;padding:0;margin-top:16px}legend{font-weight:700;margin-bottom
 <dialog id="premium" aria-labelledby="preTitulo">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.500" width="16" height="11" rx="2.500"/><path d="M8 10.500V7a4 4 0 0 1 8 0v3.500M12 15v2.500"/></svg>
 <h2 id="preTitulo"></h2><p id="preTexto"></p>
-<div class="acoes" id="preOpcoes"><p>Mensal</p><button class="btn" type="button" data-assinar="Completo">Completo: R$ 800 por mês<small>20 encartes por mês</small></button><button class="btn vazado" type="button" data-assinar="Essencial">Essencial: R$ 600 por mês<small>12 encartes por mês</small></button><p>Anual, com <b>1 mês de brinde</b></p><button class="btn" type="button" data-assinar="Completo anual">Completo anual: R$ 8.800<small>20 encartes por mês. Paga 11 meses, usa 12</small></button><button class="btn vazado" type="button" data-assinar="Essencial anual">Essencial anual: R$ 6.600<small>12 encartes por mês. Paga 11 meses, usa 12</small></button><button class="voltar" type="button" data-fechar>Agora não</button></div>
+<div class="acoes" id="preOpcoes"><p class="ofe">ANUAL <span class="fogo"><i></i><i></i><i></i><i></i><i></i><b>−8%</b></span><span>Pague 11 meses, use 12!</span></p><button class="btn" type="button" data-assinar="Completo anual">Completo: R$ 733,33 por mês<small>R$ 8.800 por ano, pagos de uma vez. 20 encartes por mês</small></button><button class="btn" type="button" data-assinar="Essencial anual">Essencial: R$ 550 por mês<small>R$ 6.600 por ano, pagos de uma vez. 12 encartes por mês</small></button><p>ou assine por mês</p><button class="btn vazado" type="button" data-assinar="Completo">Completo: R$ 800 por mês<small>20 encartes por mês</small></button><button class="btn vazado" type="button" data-assinar="Essencial">Essencial: R$ 600 por mês<small>12 encartes por mês</small></button><button class="voltar" type="button" data-fechar>Agora não</button></div>
 </dialog>
 <dialog id="pagar" aria-labelledby="pagTitulo">
 <h2 id="pagTitulo" tabindex="-1"></h2><p id="pagTeste" hidden>Ambiente de teste: nenhum dinheiro de verdade é cobrado.</p>
@@ -120,7 +120,7 @@ fieldset{border:0;padding:0;margin-top:16px}legend{font-weight:700;margin-bottom
 <label for="pagDoc">CPF ou CNPJ de quem vai pagar</label><input id="pagDoc" maxlength="20" autocomplete="off" placeholder="00.000.000/0000-00">
 <p class="dica">O pagamento é feito na página do Asaas, o serviço que cobra por nós. O número do cartão não passa pelo My.Encartes. A assinatura renova <span id="pagRenova"></span> e você pode cancelar aqui no painel.</p>
 <p id="pagErro" role="alert"></p>
-<div class="acoes"><button class="btn" type="submit">Continuar para o pagamento</button><button class="voltar" id="pagTrocar" type="button">Escolher outro plano</button><button class="voltar" type="button" data-fechar>Agora não</button></div></form>
+<div class="acoes"><p class="miudas">Política de devolução: somente em caso comprovado de falha na entrega dos produtos contratados. Passados 7 dias da contratação, não aceitamos devolução por desistência ou arrependimento.</p><button class="btn" type="submit">Continuar para o pagamento</button><button class="voltar" id="pagTrocar" type="button">Escolher outro plano</button><button class="voltar" type="button" data-fechar>Agora não</button></div></form>
 <div id="pagEspera" hidden><p id="pagInfo"></p><a class="btn" id="pagLink" target="_blank" rel="noopener">Abrir página de pagamento</a><p id="pagStatus" role="status"></p>
 <div class="acoes"><button class="voltar" id="pagMudar" type="button">Mudar a forma de pagamento</button><button class="voltar" type="button" data-fechar>Fechar</button></div></div>
 <div id="pagPronto" hidden><p id="pagProntoTexto"></p><div class="acoes"><button class="btn" id="pagCriar" type="button">Criar encarte</button></div></div>
@@ -140,7 +140,7 @@ fieldset{border:0;padding:0;margin-top:16px}legend{font-weight:700;margin-bottom
 <div id="a-data" class="p on"><span></span></div>
 <div id="grade"></div>
 <div id="a-rodape" class="p on"><div id="a-logo"></div><div id="a-info"></div><div id="a-feito">Encarte feito no<br>My.Encartes<small id="a-teste">Período de teste grátis</small></div></div>
-</div></div><div class="visual"><div><label for="visTema">Tema</label><select id="visTema"></select></div><div><label for="visCor">Cor</label><select id="visCor"></select></div><div><label for="visFundo">Fundo</label><select id="visFundo"></select></div><button class="btn vazado" id="visIA" type="button">Criar fundo exclusivo com a IA</button><p id="visErro" role="alert"></p></div><p id="verAviso" role="status"></p><div class="acoes"><button class="btn" id="baixar" type="button">Baixar encarte</button><button class="btn vazado" id="abrirFotos" type="button">Colocar fotos dos produtos</button><button class="btn vazado" id="compartilhar" type="button" hidden>Compartilhar no WhatsApp ou Instagram</button><button class="voltar" type="button" data-fechar>Fechar</button></div></dialog>
+</div></div><div class="visual"><div><label for="visTema">Tema</label><select id="visTema"></select></div><div><label for="visCor">Cor</label><select id="visCor"></select></div><div><label for="visFundo">Fundo</label><select id="visFundo"></select></div><button class="btn vazado" id="visIA" type="button">Criar fundo exclusivo com a IA</button><p id="visErro" role="alert"></p></div><p id="verAviso" role="status"></p><div class="acoes"><button class="btn" id="baixar" type="button">Baixar encarte</button><button class="btn vazado" id="imprimir" type="button">Versão para imprimir (PDF)</button><button class="btn vazado" id="abrirFotos" type="button">Colocar fotos dos produtos</button><button class="btn vazado" id="compartilhar" type="button" hidden>Compartilhar no WhatsApp ou Instagram</button><button class="voltar" type="button" data-fechar>Fechar</button></div></dialog>
 <dialog id="fotos" aria-labelledby="fotTitulo"><h2 id="fotTitulo">Fotos dos produtos</h2>
 <p>As fotos do nosso acervo entram sozinhas. Você pode trocar qualquer uma pela sua. Ela fica guardada para os próximos encartes.</p>
 <p id="fotStatus" role="status"></p><button class="btn vazado" id="fotIA" type="button" hidden>Buscar com a IA o que falta</button>
@@ -331,7 +331,7 @@ function verEncarte(p){
  // a imagem fica pronta antes do clique, porque o celular só abre o compartilhar na hora do toque
  const minha=++pedidoAberto,sem=arte.querySelectorAll(".semfoto").length,exemplo=p.itens.some(x=>{const f=fotoDe(partes(x).nome);return f&&!f.sua;});
  const aviso=sem?`${sem===1?"1 produto está":sem+" produtos estão"} sem foto. Coloque antes de divulgar.`:exemplo?"Confira se a marca e o tamanho das fotos são os que você vende.":"Tudo pronto para divulgar.";
- arquivo=null;$("baixar").disabled=true;$("baixar").textContent="Preparando imagem…";$("compartilhar").hidden=true;$("verAviso").textContent=aviso;arte.style.opacity=0; // aparece já vestido com o tema
+ arquivo=null;soltarPDF();$("baixar").disabled=true;$("baixar").textContent="Preparando imagem…";$("compartilhar").hidden=true;$("verAviso").textContent=aviso;arte.style.opacity=0; // aparece já vestido com o tema
  (async()=>{
   const vale=()=>minha===pedidoAberto&&$("ver").open;vis=await Visual.montar({tema:p.tema,cor:corDe(p.cor),logo,fundo:p.fundo});if(!vale())return;Visual.vestir(arte,vis,logo);
   await Promise.all([...arte.querySelectorAll("#a-fundo,#a-titulo")].map(i=>i.decode()));arte.style.opacity=1;
@@ -340,6 +340,10 @@ function verEncarte(p){
   arquivo=new File([b],"encarte-"+(limpo(p.nome).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"ofertas")+".jpg",{type:"image/jpeg"});
   $("baixar").disabled=false;$("baixar").textContent="Baixar encarte";
   $("compartilhar").hidden=!(navigator.canShare&&navigator.canShare({files:[arquivo]}));
+  // o PDF também fica pronto antes do clique, com a imagem maior (300 pontos por polegada no A4)
+  try{const g=await encarteEmImagem(arte,vis.filtro,vale,2.2);if(!g||!vale())return;const d=await encarteEmPDF(g);if(!vale())return;
+   pdf={url:URL.createObjectURL(d),nome:arquivo.name.replace(/jpg$/,"pdf")};$("imprimir").disabled=false;$("imprimir").textContent="Versão para imprimir (PDF)";}
+  catch(e){console.error(e);if(vale())$("imprimir").textContent="PDF indisponível. Abra o encarte de novo.";}
  })().catch(e=>{console.error(e);if(minha===pedidoAberto){arte.style.opacity=1;$("baixar").textContent="Baixar encarte";$("verAviso").textContent="Não consegui gerar a imagem. Feche e abra o encarte de novo.";}});
 }
 // trocar o visual de um encarte pronto não gasta encarte
@@ -367,7 +371,14 @@ async function personalizar(p){
  criando=0;mostrar();if($("ver").open){const x=t.pedidos.find(q=>q.id===atual.id);if(erro||x.id!==p.id)escolhasDoVisual(x);else verEncarte(x);$("visErro").textContent=erro;}
 }
 $("visIA").onclick=()=>{if(t.assinatura.atual)personalizar(atual);else{$("ver").close();verPlanos();}};
-let arquivo=null,pedidoAberto=0;
+let arquivo=null,pedidoAberto=0,pdf=null;
+function soltarPDF(){if(pdf){const u=pdf.url;setTimeout(()=>URL.revokeObjectURL(u),60000);}pdf=null;$("imprimir").disabled=true;$("imprimir").textContent="Preparando PDF…";}
+$("imprimir").onclick=()=>{
+ if(!pdf)return;
+ if(window.open(pdf.url,"_blank")){$("verAviso").textContent="O PDF em folha A4 foi aberto. É só mandar imprimir.";return;}
+ const a=document.createElement("a");a.href=pdf.url;a.download=pdf.nome;document.body.append(a);a.click();a.remove(); // quando o navegador bloqueia a nova aba
+ $("verAviso").textContent="O PDF em folha A4 foi baixado. Abra o arquivo para imprimir.";
+};
 $("baixar").onclick=()=>{
  if(!arquivo)return;const u=URL.createObjectURL(arquivo),a=document.createElement("a");a.href=u;a.download=arquivo.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
  $("verAviso").textContent="Pronto! O encarte foi baixado em imagem.";
