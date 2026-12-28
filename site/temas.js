@@ -18,12 +18,12 @@ const TINTAS={tema:"conic-gradient(#ef4444,#facc15,#22c55e,#3b82f6,#a855f7,#ef44
 // tema: o que vai escrito na faixa. O texto completa o título e nunca repete uma palavra dele
 const TEMAS={"Ofertas da semana":"APROVEITE","Ofertas em destaque":"ESCOLHIDAS PARA VOCÊ","Mega Ofertas":"PREÇO BAIXO",
  "Segunda e Terça da Horta":"TUDO FRESQUINHO","Terça do Hortifruti":"SAÚDE NA MESA","Quarta do Hortifruti":"DIA DE FEIRA","Bebidas Geladas":"PARA BRINDAR","Festival de Bebidas":"CHAME A GALERA","Ofertas da Adega":"VINHOS E DESTILADOS",
- "Ano Novo":"BOAS FESTAS","Carnaval":"CAIA NA FOLIA","Dia da Mulher":"COM CARINHO","Dia do Consumidor":"APROVEITE","Páscoa":"SABOR EM FAMÍLIA","Dia das Mães":"COM AMOR","Dia dos Namorados":"PARA CURTIR A DOIS","São João":"ARRAIÁ DA ECONOMIA","Dia dos Pais":"PARA O SEU HERÓI","Dia do Cliente":"VOCÊ MERECE","Dia das Crianças":"PARA A GAROTADA","Halloween":"SEM SUSTO NO PREÇO","Black Friday":"","Natal":"BOAS FESTAS","Aniversário da loja":"A FESTA É SUA"};
+ "Ano Novo":"BOAS FESTAS","Carnaval":"CAIA NA FOLIA","Carnaval Brasileiro":"SAMBA NO PREÇO","Dia da Mulher":"COM CARINHO","Dia do Consumidor":"APROVEITE","Páscoa":"SABOR EM FAMÍLIA","Dia das Mães":"COM AMOR","Dia dos Namorados":"PARA CURTIR A DOIS","São João":"ARRAIÁ DA ECONOMIA","Dia dos Pais":"PARA O SEU HERÓI","Dia do Cliente":"VOCÊ MERECE","Dia das Crianças":"PARA A GAROTADA","Halloween":"SEM SUSTO NO PREÇO","Black Friday":"","Natal":"BOAS FESTAS","Aniversário da loja":"A FESTA É SUA"};
 // o que usa IA é só dos assinantes: coroa no botão e o aviso embaixo
 const COROA='<svg class="coroa" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18.500h18v2.500H3zM2 6.500l5 4L12 3l5 7.500 5-4-2 10H4z"/></svg>',soAssinante=(b,txt,quem="Apenas para assinantes")=>{b.classList.add("premium");b.innerHTML=`${COROA}<span>${txt}<small>${quem}</small></span>`;};
 const PROPRIO="Personalizado",semAcento=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim(); // o Personalizado é só dos planos pagos
 // o que a arte do título já diz em cada tema: a fita não pode repetir
-const NO_TITULO={anonovo:/ano novo/,carnaval:/carnaval/,mulher:/mulher/,consumidor:/consumidor/,pascoa:/pascoa/,maes:/\bmaes?\b/,namorados:/namorad/,saojoao:/sao joao/,pais:/\bpais?\b/,cliente:/cliente/,criancas:/crianca/,halloween:/halloween/,natal:/natal/,aniversario:/aniversario/,geladas:/bebida|gelad/,festival:/festival|bebida/,adega:/adega/,trabalho:/trabalh/,brasil:/feriado/,semana:/semana/,destaque:/destaque/,mega:/mega/};
+const NO_TITULO={anonovo:/ano novo/,carnaval:/carnaval/,folia:/carnaval|oferta/,mulher:/mulher/,consumidor:/consumidor/,pascoa:/pascoa/,maes:/\bmaes?\b/,namorados:/namorad/,saojoao:/sao joao/,pais:/\bpais?\b/,cliente:/cliente/,criancas:/crianca/,halloween:/halloween/,natal:/natal/,aniversario:/aniversario/,geladas:/bebida|gelad/,festival:/festival|bebida/,adega:/adega/,trabalho:/trabalh/,brasil:/feriado/,semana:/semana/,destaque:/destaque/,mega:/mega/};
 // na Black Friday e no Personalizado, a fita leva o nome do mercado. proprio: tema criado com a IA, que usa o título Ofertas em destaque
 const faixaDe=(t,mercado="Seu mercado",proprio=false)=>{
  const slug=proprio?"destaque":Visual.temaDe(t);if(slug==="propria"||slug==="blackfriday")return mercado.toUpperCase();
@@ -41,7 +41,7 @@ function lerLista(texto,max){
  return{itens,erro};
 }
 const rascunho={ // escolhas feitas na página inicial, até virarem pedido no painel
- ler(){try{const r=JSON.parse(localStorage.getItem("myencartes-rascunho-2"))||{},s={};if([12,24,48].includes(r.qtd))s.qtd=r.qtd;if(Object.hasOwn(CORES,r.cor))s.cor=r.cor;if(typeof r.tema==="string"&&r.tema)s.tema=r.tema.slice(0,60);if(typeof r.lista==="string")s.lista=r.lista;return s;}catch{return{};}},
+ ler(){try{const r=JSON.parse(localStorage.getItem("myencartes-rascunho-2"))||{},s={};if([12,24,48].includes(r.qtd))s.qtd=r.qtd;if([4,8].includes(r.destaques))s.destaques=r.destaques;if(Object.hasOwn(CORES,r.cor))s.cor=r.cor;if(typeof r.tema==="string"&&r.tema)s.tema=r.tema.slice(0,60);if(typeof r.lista==="string")s.lista=r.lista;return s;}catch{return{};}},
  salvar(r){try{localStorage.setItem("myencartes-rascunho-2",JSON.stringify(r));}catch{}},
  limpar(){localStorage.removeItem("myencartes-rascunho-2");}
 };

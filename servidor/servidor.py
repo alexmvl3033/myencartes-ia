@@ -526,6 +526,13 @@ def so_pago(tema, plano):
     if tema.strip().lower() == "personalizado" and not plano: raise Erro("O tema Personalizado faz parte dos planos pagos.", 402)
 
 
+def os_destaques(d, antes=0):
+    """Quantos dos primeiros produtos saem em destaque."""
+    n = d.get("destaques", antes)
+    if type(n) is not int or n not in (0, 4, 8): raise Erro("Escolha 4 ou 8 produtos em destaque.")
+    return n
+
+
 def pedido(d, b, c):
     atual = plano_atual(b, c); plano = atual["plano"] if atual else ""
     if plano:
@@ -535,10 +542,11 @@ def pedido(d, b, c):
     itens, maximo = d.get("itens"), d.get("max")
     if maximo not in (PLANOS[plano]["tamanhos"] if plano else (12, 24)): raise Erro("Escolha 12 ou 24 produtos." if maximo != 48 else "O encarte de 48 produtos é do plano Completo.")
     if not isinstance(itens, list) or not 1 <= len(itens) <= maximo or not all(isinstance(x, str) and len(x) <= 160 and re.fullmatch(r"\S.*\s(R\$\s*)?\d{1,4}[.,]\d{2}", x) for x in itens): raise Erro("Confira a lista de produtos e preços.")
+    destaques = os_destaques(d)
     try: de, ate = date.fromisoformat(d["de"]), date.fromisoformat(d["ate"])
     except (KeyError, TypeError, ValueError): raise Erro("Escolha o período de validade.") from None
     if ate < de: raise Erro("O último dia precisa ser depois do primeiro.")
-    p = {"nome": texto(d, "nome", 80, "Dê um nome para o encarte."), "itens": itens, "max": maximo, "de": de.isoformat(), "ate": ate.isoformat()} | {k: texto(d, k, 60, "Escolha tema, cor e letra.") for k in ("tema", "cor", "letra")} | {"fundo": fundo_dele(d, b, c)}
+    p = {"nome": texto(d, "nome", 80, "Dê um nome para o encarte."), "itens": itens, "max": maximo, "destaques": destaques, "de": de.isoformat(), "ate": ate.isoformat()} | {k: texto(d, k, 60, "Escolha tema, cor e letra.") for k in ("tema", "cor", "letra")} | {"fundo": fundo_dele(d, b, c)}
     so_pago(p["tema"], atual)
     b.execute("INSERT INTO pedidos(cliente,dados,quando,plano) VALUES(?,?,?,?)", (c["id"], json.dumps(p), time.time(), plano))
     # o que ainda não tem foto recebe a do acervo ou a que a IA já achou antes
@@ -559,10 +567,10 @@ def vestir(b, id, p): b.execute("UPDATE pedidos SET dados=? WHERE id=?", (json.d
 
 
 def visual(d, b, c):
-    """Troca tema, cor e fundo de um encarte que já existe. Não conta como encarte novo."""
+    """Troca tema, cor, fundo e destaques de um encarte que já existe. Não conta como encarte novo."""
     p = meu_pedido(d, b, c); fundo = fundo_dele(d, b, c)
     if d.get("tema") != p["tema"] and isinstance(d.get("tema"), str): so_pago(d["tema"], plano_atual(b, c))
-    vestir(b, d["id"], p | {k: texto(d, k, 60, "Escolha tema e cor.") for k in ("tema", "cor")} | {"fundo": fundo})
+    vestir(b, d["id"], p | {k: texto(d, k, 60, "Escolha tema e cor.") for k in ("tema", "cor")} | {"fundo": fundo, "destaques": os_destaques(d, p.get("destaques", 0))})
 
 
 def foto(d, b, c):

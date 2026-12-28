@@ -65,7 +65,7 @@ input,select,textarea{width:100%;padding:13px;border-radius:12px;border:1px soli
 #temaIA textarea{min-height:110px}#ideias{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#ideias button{border:1px solid #38bdf8;border-radius:99px;background:none;color:#7dd3fc;padding:8px 13px;font-size:14px;cursor:pointer}#temErro{color:#fca5a5;font-weight:700}#temErro:empty{margin:0}
 #stoLista{list-style:none;padding:0;margin:16px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}#stoLista img{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:12px}#stoLista button{width:100%;margin-top:6px;padding:9px;font-size:14px}#stories{width:min(760px,94vw)}
 #temaPrevia{display:block;width:100%;aspect-ratio:27/10;object-fit:cover;border-radius:14px;margin-top:16px}
-.visual{display:grid;grid-template-columns:repeat(3,1fr);gap:0 12px;margin-bottom:14px}.visual label{margin:0 0 5px;font-size:14px}.visual select{padding:10px}#visIA{grid-column:1/-1;margin-top:12px;padding:11px 16px;font-size:15px}#visErro{grid-column:1/-1;color:#fca5a5;font-weight:700}#visErro:empty{display:none}#marcaDica{display:flex;align-items:center;gap:8px;grid-column:1/-1}#marcaDica i{width:22px;height:22px;border-radius:50%;border:2px solid #fff}
+.visual{display:grid;grid-template-columns:repeat(4,1fr);gap:0 12px;margin-bottom:14px}.visual label{margin:0 0 5px;font-size:14px}.visual select{padding:10px}#visIA{grid-column:1/-1;margin-top:12px;padding:11px 16px;font-size:15px}#visErro{grid-column:1/-1;color:#fca5a5;font-weight:700}#visErro:empty{display:none}#marcaDica{display:flex;align-items:center;gap:8px;grid-column:1/-1}#marcaDica i{width:22px;height:22px;border-radius:50%;border:2px solid #fff}
 @media(max-width:560px){.visual{grid-template-columns:1fr 1fr}}
 .perfil img,#logoPrevia{width:92px;height:92px;object-fit:contain;border-radius:16px;background:#10305a;padding:8px}
 .logo-campo{display:flex;gap:14px;align-items:center}.dica{font-size:14px;margin:6px 0 0}
@@ -94,7 +94,7 @@ fieldset{border:0;padding:0;margin-top:16px}legend{font-weight:700;margin-bottom
 <div class="dupla"><div><label for="tema">Tema</label><select id="tema"></select></div>
 <div><label for="qtd">Tamanho</label><select id="qtd"><option value="12">12 produtos</option><option value="24">24 produtos</option><option value="48" id="qtd48">48 produtos (plano Completo)</option></select></div>
 <div><label for="cor">Cor</label><select id="cor"></select></div>
-<div><label for="letra">Letra</label><select id="letra"><option>Moderna</option><option>Impacto</option><option>Divertida</option></select></div></div><button class="btn vazado gerar" id="gerarTema" type="button"></button><p class="dica" id="marcaDica"></p>
+<div><label for="letra">Letra</label><select id="letra"><option>Moderna</option><option>Impacto</option><option>Divertida</option></select></div></div><label for="destaques">Ofertas em destaque</label><select id="destaques" aria-describedby="desDica"><option value="0">Sem destaque</option><option value="4">4 primeiros produtos</option><option value="8">8 primeiros produtos</option></select><p class="dica" id="desDica">Os primeiros da sua lista saem maiores, com borda grossa, no alto do encarte.</p><button class="btn vazado gerar" id="gerarTema" type="button"></button><p class="dica" id="marcaDica"></p>
 <div class="dupla"><div><label for="de">Ofertas válidas de</label><input id="de" type="date"></div><div><label for="ate">Até</label><input id="ate" type="date"></div></div>
 <label for="produtos">Produtos e preços, um por linha</label><textarea id="produtos" maxlength="6000" placeholder="Arroz 1kg 3,99&#10;Açúcar 1kg 3,19"></textarea>
 <p id="erro" role="alert"></p>
@@ -144,7 +144,7 @@ fieldset{border:0;padding:0;margin-top:16px}legend{font-weight:700;margin-bottom
 <div id="a-data" class="p on"><span></span></div>
 <div id="grade"></div>
 <div id="a-rodape" class="p on"><div id="a-logo"></div><div id="a-info"></div><div id="a-feito">Encarte feito no<br>My.Encartes<small id="a-teste">Período de teste grátis</small></div></div>
-</div></div><div class="visual"><div><label for="visTema">Tema</label><select id="visTema"></select></div><div><label for="visCor">Cor</label><select id="visCor"></select></div><div><label for="visFundo">Fundo</label><select id="visFundo"></select></div><button class="btn vazado gerar" id="visTemaIA" type="button"></button><button class="btn vazado" id="visIA" type="button">Criar fundo exclusivo com a IA</button><p id="visErro" role="alert"></p></div><p id="verAviso" role="status"></p><div class="acoes"><button class="btn" id="baixar" type="button">Baixar encarte</button><button class="btn vazado" id="imprimir" type="button">Imprimir</button><button class="btn vazado" id="abrirStories" type="button"></button><button class="btn vazado" id="abrirFotos" type="button">Colocar fotos dos produtos</button><button class="btn vazado" id="compartilhar" type="button" hidden>Compartilhar no WhatsApp ou Instagram</button><button class="voltar" type="button" data-fechar>Fechar</button></div></dialog>
+</div></div><div class="visual"><div><label for="visTema">Tema</label><select id="visTema"></select></div><div><label for="visCor">Cor</label><select id="visCor"></select></div><div><label for="visFundo">Fundo</label><select id="visFundo"></select></div><div><label for="visDestaques">Destaques</label><select id="visDestaques"><option value="0">Sem destaque</option><option value="4">4 primeiros produtos</option><option value="8">8 primeiros produtos</option></select></div><button class="btn vazado gerar" id="visTemaIA" type="button"></button><button class="btn vazado" id="visIA" type="button">Criar fundo exclusivo com a IA</button><p id="visErro" role="alert"></p></div><p id="verAviso" role="status"></p><div class="acoes"><button class="btn" id="baixar" type="button">Baixar encarte</button><button class="btn vazado" id="imprimir" type="button">Imprimir</button><button class="btn vazado" id="abrirStories" type="button"></button><button class="btn vazado" id="abrirFotos" type="button">Colocar fotos dos produtos</button><button class="btn vazado" id="compartilhar" type="button" hidden>Compartilhar no WhatsApp ou Instagram</button><button class="voltar" type="button" data-fechar>Fechar</button></div></dialog>
 <dialog id="impressao" aria-labelledby="impTitulo"><h2 id="impTitulo">Imprimir o encarte</h2><p>Folha A4, com a imagem em alta qualidade.</p>
 <div class="acoes"><button class="btn" id="impBaixar" type="button">Baixar PDF</button><button class="btn vazado" id="impAbrir" type="button">Abrir e imprimir agora</button><button class="voltar" type="button" data-fechar>Voltar</button></div></dialog>
 <dialog id="temaIA" aria-labelledby="temTitulo"><form id="temForm" novalidate><h2 id="temTitulo">✨ Gerar tema personalizado</h2><p>Conte como você quer o tema. A IA cria o cenário já no modelo do encarte, com o lugar certo para o título e os produtos.</p>
@@ -165,6 +165,7 @@ fieldset{border:0;padding:0;margin-top:16px}legend{font-weight:700;margin-bottom
 <script src="temas.js"></script>
 <script src="visual.js"></script>
 <script src="baixar.js"></script>
+<script src="destaques.js"></script>
 <script src="stories.js"></script>
 <script src="fotos.js"></script>
 <script src="janelas.js"></script>
@@ -328,19 +329,19 @@ function verEncarte(p){
  arte.style.cssText="";
  arte.style.setProperty("--fn",letra[0]);arte.style.setProperty("--fp",letra[1]);
  $("a-texto").textContent=faixaDe(p.tema,t.perfil?t.perfil.nome:t.mercado,feitoPorEle(p));$("a-data").firstChild.textContent=validade(p.de,p.ate);$("a-teste").hidden=!!p.plano;rodape();
- const col={24:6,48:8}[p.max]||4,z=4/col;$("grade").style.cssText=`left:20px;top:${p.max===24?372:318}px;transform:scale(${z})`;
+ const col={24:6,48:8}[p.max]||4,z=4/col;des=p.destaques?comDestaques(p.max,p.destaques,p.itens.length):null;$("grade").style.cssText=des?"left:0;top:0":`left:20px;top:${p.max===24?372:318}px;transform:scale(${z})`;
  $("grade").replaceChildren(...p.itens.map((x,i)=>{
   const {nome,reais,cent}=partes(x),c=document.createElement("div");
-  c.className="c";c.style.cssText=`left:${263*(i%col)}px;top:${342*Math.floor(i/col)}px`;
+  c.className="c";if(des)des.por(c,i);else c.style.cssText=`left:${263*(i%col)}px;top:${342*Math.floor(i/col)}px`;
   const foto=fotoDe(nome);
   c.innerHTML=`<div class="q p on"></div>${foto?`<img class="foto" src="${foto.src}" alt="">`:'<div class="semfoto">Foto do produto</div>'}<div class="n p on"><span></span></div><div class="v p on">${precoHTML(reais,cent)}</div>`;
   // divide o nome em duas linhas parecidas
   const w=nome.split(/\s+/);let corte=1,melhor=1e9;for(let k=1;k<w.length;k++){const d=Math.max(w.slice(0,k).join(" ").length,w.slice(k).join(" ").length);if(d<melhor){melhor=d;corte=k;}}
-  c.querySelector(".n span").textContent=w.length>1?w.slice(0,corte).join(" ")+"\n"+w.slice(corte).join(" "):nome;return c;}));
+  c.querySelector(".n span").textContent=w.length>1?w.slice(0,corte).join(" ")+"\n"+w.slice(corte).join(" "):nome;return c;}));if(des)$("grade").prepend(...des.painel());
  if(!$("ver").open)$("ver").showModal();escolhasDoVisual(p);
  const k=Math.min((innerWidth*.96-46)/1081,Math.max(420,innerHeight*.92-300)/1442);
  $("quadro").style.width=1081*k+"px";$("quadro").style.height=1442*k+"px";arte.style.transform=`scale(${k})`;
- const caber=()=>{arte.querySelectorAll(".n span").forEach(s=>encolher(s,236,18));encolher($("a-data").firstChild,750,24);const n=$("a-logo").querySelector("span");if(n)for(let z=42;z>=14;z--){n.style.fontSize=z+"px";if(n.scrollWidth<=250&&n.offsetHeight<=80)break;}$("a-info").querySelectorAll("div").forEach(d=>{d.style.zoom=1;d.style.zoom=Math.min(1,560/d.offsetWidth);});};
+ const caber=()=>{arte.querySelectorAll(".n span").forEach(s=>encolher(s,Math.min(236,s.parentNode.offsetWidth-10),18));encolher($("a-data").firstChild,750,24);const n=$("a-logo").querySelector("span");if(n)for(let z=42;z>=14;z--){n.style.fontSize=z+"px";if(n.scrollWidth<=250&&n.offsetHeight<=80)break;}$("a-info").querySelectorAll("div").forEach(d=>{d.style.zoom=1;d.style.zoom=Math.min(1,560/d.offsetWidth);});};
  {const f=$("a-texto").parentNode;f.setAttribute("font-size",58);const w=f.getComputedTextLength();if(w>415)f.setAttribute("font-size",58*415/w);} // tema comprido cabe na faixa
  caber();
  // a imagem fica pronta antes do clique, porque o celular só abre o compartilhar na hora do toque
@@ -348,7 +349,7 @@ function verEncarte(p){
  const aviso=sem?`${sem===1?"1 produto está":sem+" produtos estão"} sem foto. Coloque antes de divulgar.`:exemplo?"Confira se a marca e o tamanho das fotos são os que você vende.":"Tudo pronto para divulgar.";
  arquivo=null;vestido=null;soltarPDF();{const b=$("abrirStories");b.classList.remove("premium");b.disabled=completo();if(completo())b.textContent="Stories: um para cada produto";else soAssinante(b,"Stories: um para cada produto","Apenas no plano Completo");}$("baixar").disabled=true;$("baixar").textContent="Preparando imagem…";$("compartilhar").hidden=true;$("verAviso").textContent=aviso;arte.style.opacity=0; // aparece já vestido com o tema
  (async()=>{
-  const vale=()=>minha===pedidoAberto&&$("ver").open;vis=await Visual.montar({tema:p.tema,cor:corDe(p.cor),logo,fundo:p.fundo,proprio:feitoPorEle(p)});if(!vale())return;Visual.vestir(arte,vis,logo);
+  const vale=()=>minha===pedidoAberto&&$("ver").open;vis=await Visual.montar({tema:p.tema,cor:corDe(p.cor),logo,fundo:p.fundo,proprio:feitoPorEle(p)});if(!vale())return;Visual.vestir(arte,vis,logo);await Visual.placas(arte);if(!vale())return;
   await Promise.all([...arte.querySelectorAll("#a-fundo,#a-titulo")].map(i=>i.decode()));arte.style.opacity=1;
   await document.fonts.ready;if(!vale())return;caber();
   const b=await encarteEmImagem(arte,vis.filtro,vale);if(!b||!vale())return;
@@ -373,7 +374,7 @@ function opcoesDeCor(s){[...s.options].forEach(o=>{if(o.value===NOME_COR("marca"
 function travarProprio(s){const o=[...s.options].find(o=>o.value===PROPRIO),pago=!!t.assinatura.atual;o.disabled=!pago;o.textContent=PROPRIO+(pago?" (sua logo e suas cores)":" 👑 (apenas para assinantes)");}
 function comMarca(s,cor){if(s.value===PROPRIO&&temLogo())cor.value=NOME_COR("marca");}
 function escolhasDoVisual(p){
- meusTemas($("visTema"));if(feitoPorEle(p))$("visTema").value=p.fundo;else opcao($("visTema"),p.tema);travarProprio($("visTema"));botaoTema($("visTemaIA"));$("visCor").value=NOME_COR(corDe(p.cor));opcoesDeCor($("visCor"));
+ meusTemas($("visTema"));if(feitoPorEle(p))$("visTema").value=p.fundo;else opcao($("visTema"),p.tema);travarProprio($("visTema"));botaoTema($("visTemaIA"));$("visCor").value=NOME_COR(corDe(p.cor));$("visDestaques").value=p.destaques||0;opcoesDeCor($("visCor"));
  $("visFundo").replaceChildren(new Option("Do tema",""),...t.fundos.map((f,i)=>new Option(`IA ${i+1}: ${f.tema}`,f.src)));$("visFundo").value=p.fundo||"";$("visFundo").disabled=!t.fundos.length;
  const b=$("visIA"),n=t.fundos_restam,aqui=criando===p.id;b.hidden=!t.faz_fundo;b.disabled=!!criando||!!t.assinatura.atual&&!n;
  b.textContent=aqui?"A IA está personalizando o seu encarte. Pode levar alguns minutos…":criando?"A IA está personalizando outro encarte…":n?`Criar outro fundo exclusivo com a IA (${n===1?"resta 1":"restam "+n} no mês)`:"Você já usou os fundos exclusivos deste mês";b.classList.remove("premium");if(!t.assinatura.atual)soAssinante(b,"Criar fundo exclusivo com a IA");
@@ -381,11 +382,11 @@ function escolhasDoVisual(p){
 let criando=0; // encarte que a IA está personalizando
 async function mudarVisual(){
  const p=atual;$("visErro").textContent="";
- try{const x=temaEscolhido($("visTema"));novoEstado(await servidor("visual",{id:p.id,tema:x.tema,cor:$("visCor").value,fundo:x.fundo||$("visFundo").value}));}catch(e){$("visErro").textContent=e.message;return escolhasDoVisual(p);}
+ try{const x=temaEscolhido($("visTema"));novoEstado(await servidor("visual",{id:p.id,tema:x.tema,cor:$("visCor").value,fundo:x.fundo||$("visFundo").value,destaques:+$("visDestaques").value}));}catch(e){$("visErro").textContent=e.message;return escolhasDoVisual(p);}
  mostrar();atual=t.pedidos.find(x=>x.id===p.id);if($("ver").open)verEncarte(atual);
 }
 // trocar o tema volta para o cenário dele
-$("visTema").onchange=()=>{$("visFundo").value="";comMarca($("visTema"),$("visCor"));mudarVisual();};$("visCor").onchange=mudarVisual;$("visFundo").onchange=()=>{const x=temaEscolhido($("visTema"));if(x.fundo&&x.fundo!==$("visFundo").value)opcao($("visTema"),x.tema);mudarVisual();};
+$("visTema").onchange=()=>{$("visFundo").value="";comMarca($("visTema"),$("visCor"));mudarVisual();};$("visCor").onchange=$("visDestaques").onchange=mudarVisual;$("visFundo").onchange=()=>{const x=temaEscolhido($("visTema"));if(x.fundo&&x.fundo!==$("visFundo").value)opcao($("visTema"),x.tema);mudarVisual();};
 async function personalizar(p){
  if(criando)return;criando=p.id;$("visErro").textContent="";if($("ver").open)escolhasDoVisual(p);let erro="";
  try{const cores=corDe(p.cor)==="tema"&&!temLogo()?[]:corDe(p.cor)==="tema"||corDe(p.cor)==="marca"?(await Visual.coresDaLogo(t.perfil.logo)).cores:[TINTAS[corDe(p.cor)]];novoEstado(await servidor("criar-fundo",{id:p.id,cores}));}catch(e){erro=e.message;}
@@ -508,7 +509,7 @@ async function verEscolha(){
 }
 $("cor").onchange=()=>verEscolha().catch(()=>{});$("tema").onchange=()=>{comMarca($("tema"),$("cor"));$("cor").onchange();};
 const novo=()=>{if(!liberado())return;if(!t.perfil)return abrirPerfil(novo);meusTemas($("tema"));botaoTema($("gerarTema"));$("form").reset();travarProprio($("tema"));const a=t.assinatura.atual,c48=!!a&&a.nome==="Completo";$("qtd48").disabled=!c48;
- const r=rascunho.ler();if(r.tema)opcao($("tema"),r.tema);opcoesDeCor($("cor"));if(r.cor&&(r.cor!=="marca"||temLogo()))$("cor").value=NOME_COR(r.cor);else if(a&&temLogo())$("cor").value=NOME_COR("marca");if(r.qtd===24||r.qtd===48&&c48)$("qtd").value=r.qtd;if(r.lista)$("produtos").value=r.lista;if(r.tema)$("nome").value=r.tema;
+ const r=rascunho.ler();if(r.tema)opcao($("tema"),r.tema);opcoesDeCor($("cor"));if(r.cor&&(r.cor!=="marca"||temLogo()))$("cor").value=NOME_COR(r.cor);else if(a&&temLogo())$("cor").value=NOME_COR("marca");if(r.qtd===24||r.qtd===48&&c48)$("qtd").value=r.qtd;if(r.destaques)$("destaques").value=r.destaques;if(r.lista)$("produtos").value=r.lista;if(r.tema)$("nome").value=r.tema;
  $("erro").textContent="";$("pedTitulo").textContent=a?a.forma==="cortesia"?"Novo encarte":`Encarte ${a.usados+1} de ${a.limite} do mês`:`Encarte ${doTeste()+1} de ${LIMITE} do teste`;$("tema").onchange();$("pedido").showModal();$("nome").focus();};
 $("novo").onclick=novo;
 document.querySelectorAll("[data-fechar]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
@@ -521,9 +522,9 @@ $("form").addEventListener("submit",async e=>{
  if(!de)return falha("de","Escolha o primeiro dia da validade.");if(!ate)return falha("ate","Escolha o último dia da validade.");
  if(ate<de)return falha("ate","O último dia precisa ser depois do primeiro.");
  const b=$("form").querySelector(".btn");b.disabled=true;
- try{novoEstado(await servidor("pedido",{nome,itens,max,de,ate,...temaEscolhido($("tema")),cor:$("cor").value,letra:$("letra").value}));}catch(x){return falha("nome",x.message);}finally{b.disabled=false;}
+ try{novoEstado(await servidor("pedido",{nome,itens,max,destaques:+$("destaques").value,de,ate,...temaEscolhido($("tema")),cor:$("cor").value,letra:$("letra").value}));}catch(x){return falha("nome",x.message);}finally{b.disabled=false;}
  rascunho.limpar();$("pedido").close();mostrar();atual=t.pedidos[t.pedidos.length-1];
- if(t.assinatura.atual&&t.faz_fundo&&t.fundos_restam&&atual.tema!==PROPRIO&&!atual.fundo)personalizar(atual); // plano pago: cenário só dele. O Personalizado já nasce com a identidade do mercado
+ if(t.assinatura.atual&&t.faz_fundo&&t.fundos_restam&&atual.tema!==PROPRIO&&!Visual.semCaixa(atual.tema)&&!atual.fundo)personalizar(atual); // plano pago: cenário só dele. O Personalizado já nasce com a identidade do mercado, e no Carnaval Brasileiro o cenário é o próprio tema
  if(semFoto().length){abrirFotos();if(t.ia&&t.assinatura.atual)buscarIA();}else verEncarte(atual); // o que o acervo não tem a IA já começa a procurar
 });
 mostrar();setInterval(mostrar,60000);

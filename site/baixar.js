@@ -75,11 +75,12 @@ return async(arte,filtro,valido,S=1.5)=>{
  g.textAlign="left";g.textBaseline="alphabetic";
  {const m=q("#a-marca img");if(m){caixa(q("#a-marca"));foto(m);}}
  caixa(q("#a-data"));textos(q("#a-data"));
+ arte.querySelectorAll("#grade>.des-painel,#grade>.des-faixa").forEach(x=>{caixa(x);textos(x);});
  for(const c of arte.querySelectorAll(".c")){
-  const q0=c.querySelector(".q"),r=lugar(q0),z=r.w/252,vp=arte.classList.contains("f-propria");
+  const q0=c.querySelector(".q"),r=lugar(c),z=r.w/c.offsetWidth,mais=c.offsetHeight-334,lado=c.offsetWidth-252,vp=arte.classList.contains("f-propria");
   if(vp){g.save();g.shadowColor="rgba(20,40,75,.2)";g.shadowBlur=20*z*S;g.shadowOffsetY=8*z*S;}caixa(q0);
-  if(vp){g.restore();g.fillStyle=getComputedStyle(arte).getPropertyValue("--halo")||"#ffe3c2";g.beginPath();g.arc(r.x+126*z,r.y+236*z,86*z,0,7);g.fill();
-   g.fillStyle=getComputedStyle(c.querySelector(".v")).backgroundColor;for(let i=0;i<9;i++){g.beginPath();g.arc(r.x+(14+28*i)*z,r.y+81*z,13.8*z,0,Math.PI);g.fill();}} // bicos do toldo
+  if(vp){g.restore();g.fillStyle=getComputedStyle(arte).getPropertyValue("--halo")||"#ffe3c2";g.beginPath();g.arc(r.x+(126+lado/2)*z,r.y+(236+mais/2)*z,86*z,0,7);g.fill();
+   g.fillStyle=getComputedStyle(c.querySelector(".v")).backgroundColor;for(let i=0;i<9+lado/28;i++){g.beginPath();g.arc(r.x+(14+28*i)*z,r.y+81*z,13.8*z,0,Math.PI);g.fill();}} // bicos do toldo
   const f=c.querySelector(".foto"),s=c.querySelector(".semfoto");
   if(f)foto(f);if(s){caixa(s);textos(s);}
   for(const x of [".n",".v"]){caixa(c.querySelector(x));textos(c.querySelector(x));}

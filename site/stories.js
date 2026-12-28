@@ -11,7 +11,7 @@ async function storiesDoEncarte(arte,onde,filtro,cada,vale){
   const n=s.querySelector("#a-logo span");if(n)for(let z=64;z>=18;z--){n.style.fontSize=z+"px";if(n.scrollWidth<=330&&n.offsetHeight<=140)break;}
   for(let i=0;i<cartoes.length;i++){
    const c=cartoes[i];if(c.querySelector(".semfoto"))continue; // sem foto não vira story
-   c.removeAttribute("style");grade.replaceChildren(c);
+   c.removeAttribute("style");c.classList.remove("dest");grade.replaceChildren(c);
    const b=await encarteEmImagem(s,filtro,vale,1);if(!b||!vale())return;cada(b,i);
    await new Promise(ok=>setTimeout(ok)); // a tela respira entre um story e outro
   }

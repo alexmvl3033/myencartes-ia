@@ -62,3 +62,28 @@
 #arte.em-story #a-rodape{left:40px;top:1690px;width:1000px;height:176px;border-radius:34px}
 #arte.em-story #a-logo{left:28px;width:330px;height:170px}#arte.em-story #a-logo img{max-width:320px;max-height:150px}#arte.em-story #a-logo span{max-width:330px}
 #arte.em-story #a-info{left:370px;top:0;width:610px;height:170px;gap:14px}
+
+/* ofertas em destaque: os primeiros produtos em um painel, maiores e com borda grossa. --mais e --lado são a altura e a largura extras do cartão */
+#grade>.des-painel,#grade>.des-faixa{position:absolute}
+.des-painel{border:5px solid var(--borda,#38bdf8);border-radius:28px;background:var(--rodape,linear-gradient(#0d4fae,#07285f))}
+.des-faixa{left:390px;width:301px;height:38px;border:3px solid var(--etq-b,#0284c7);border-radius:19px;background:var(--etq,linear-gradient(#5fd0ff,#22aef2));color:var(--num,#04265c);display:grid;place-items:center;font-weight:900;font-size:24px;letter-spacing:.06em;white-space:nowrap}
+#grade .dest{width:calc(252px + var(--lado));height:calc(334px + var(--mais))}
+#grade .dest .q{inset:-7px;border:10px solid var(--borda,#38bdf8)}
+#grade .dest .foto{width:calc(232px + var(--lado));height:calc(168px + var(--mais))}#grade .dest .semfoto{margin:calc(var(--mais)/2) 0 0 calc(var(--lado)/2 + 4px)}
+#grade .dest .n{width:auto;right:4px}#grade .dest .v{width:auto;right:8px}#grade .dest .v>*{margin-left:calc(var(--lado)/2)}#grade .dest .v>.in{margin:0 calc(var(--lado)/-2) 0 0}
+.f-selo #grade .dest .n{right:12px}.f-reta #grade .dest .n,.f-feira #grade .dest .n,.f-feira #grade .dest .v,.f-propria #grade .dest .v,.f-propria #grade .dest .v::after{width:auto;right:0}
+.f-vitrine #grade .dest .v{right:3px;border-radius:0 0 4px 4px}
+#grade .dest .n,#grade .dest .v{margin-top:var(--mais)}
+.f-etiqueta #grade .dest .n,.f-propria #grade .dest .n,.f-propria #grade .dest .v{margin-top:0}
+.f-propria #grade .dest .q{background:radial-gradient(circle at 50% calc(233px + var(--mais)/2),var(--halo,#ffe3c2) 0 86px,transparent 87px) #fff}
+.f-reta .des-painel,.f-reta .des-faixa{border-radius:0}.f-selo .des-painel{border-radius:46px 10px 46px 10px}
+
+/* solta: produto direto no cenário, sem caixa, com o preço em pílula. No fundo criado pela IA o cartão branco volta, para o nome não sumir */
+.f-solta .c .q{border:0;background:transparent;border-radius:24px}
+.f-solta .c .foto{left:8px;top:4px;width:236px;height:176px}
+.f-solta .c .n{background:transparent;color:var(--solto,var(--tinta));font-weight:900}
+.f-solta .c .v{border:0;border-radius:42px;background:var(--faixa);color:#fff}.f-solta .c .v *{translate:3px 3px}
+.f-solta .c .rs,.f-solta .c .un{color:var(--claro)}
+.f-solta .c.opaca .q{bottom:152px;background:#fff}.f-solta .c.opaca .foto{top:10px;height:162px}
+#arte[data-fundo=ia].f-solta .c .q,.f-solta #grade .dest .q{bottom:0;background:#fff}.f-solta #grade .dest .q{bottom:-7px}
+#arte[data-fundo=ia].f-solta .c .n,.f-solta #grade .dest .n{color:var(--tinta)}

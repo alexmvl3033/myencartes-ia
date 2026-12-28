@@ -4,6 +4,7 @@ const PASTA="encarte/temas/",ORIGINAL={fundo:"encarte/fundo.webp",titulo:"encart
 // forma: desenho do cartão. topo: título no centro, ou de lado com a logo em destaque. cores: principal e destaque
 const VISUAIS={
  semana:{forma:"vitrine",topo:"esq",cores:["#0b6b34","#ff9a2e"],lisa:1},destaque:{forma:"etiqueta",topo:"dir",cores:["#0a3f94","#ffd21f"]},mega:{forma:"vitrine",topo:"esq",cores:["#b91c1c","#facc15"]},anonovo:{forma:"classica",topo:"centro"},carnaval:{forma:"selo",topo:"centro",cores:["#7e1896","#fbbf24"]},
+ folia:{forma:"solta",topo:"esq",cores:["#13247f","#ffcf1a"],sob:"#ffffff"},
  mulher:{forma:"etiqueta",topo:"centro",cores:["#6d28b4","#e3c4ff"]},consumidor:{forma:"vitrine",topo:"dir",cores:["#0b5a63","#ffb020"]},pascoa:{forma:"selo",topo:"centro",cores:["#5b3216","#f6c667"]},
  maes:{forma:"etiqueta",topo:"esq",cores:["#b3154f","#ffb3cf"]},namorados:{forma:"selo",topo:"dir",cores:["#a30f24","#ffd0d6"]},saojoao:{forma:"classica",topo:"centro",cores:["#b4320a","#ffcf33"]},
  pais:{forma:"reta",topo:"esq",cores:["#16323f","#ff9f43"]},cliente:{forma:"etiqueta",topo:"dir",cores:["#04603a","#ffd24a"]},criancas:{forma:"selo",topo:"centro",cores:["#1565c0","#ffd21f"]},
@@ -15,7 +16,7 @@ const VISUAIS={
 const PALAVRAS=[[/^personalizado$/,"propria"],[/^mega ofertas?$/,"mega"],[/destaque/,"destaque"],
  // o título destes traz o dia escrito na arte: só vale para o nome certo
  [/^segunda e terca d[ao] (horta|hortifruti)$/,"horta"],[/^terca d[ao] hortifruti$/,"hortiterca"],[/^quarta d[ao] hortifruti$/,"hortiquarta"],[/adega|\bvinhos?\b|destilad/,"adega"],[/festival de bebida/,"festival"],[/bebida|cerveja/,"geladas"],
- [/ano novo|reveillon|confraternizacao/,"anonovo"],[/carnaval/,"carnaval"],[/mulher/,"mulher"],[/consumidor/,"consumidor"],[/pascoa|sexta-feira santa|paixao/,"pascoa"],[/\bmaes\b|\bmae\b/,"maes"],[/namorad/,"namorados"],
+ [/ano novo|reveillon|confraternizacao/,"anonovo"],[/carnaval brasileiro/,"folia"],[/carnaval/,"carnaval"],[/mulher/,"mulher"],[/consumidor/,"consumidor"],[/pascoa|sexta-feira santa|paixao/,"pascoa"],[/\bmaes\b|\bmae\b/,"maes"],[/namorad/,"namorados"],
  [/sao joao|junin|santo antonio|sao pedro|arraia/,"saojoao"],[/dia dos pais|\bpai\b/,"pais"],[/cliente/,"cliente"],[/crianca/,"criancas"],[/halloween|bruxas/,"halloween"],[/black/,"blackfriday"],[/natal/,"natal"],
  [/trabalh/,"trabalho"],[/independencia|republica|tiradentes|brasil/,"brasil"],[/aniversario/,"aniversario"]];
 const temaDe=nome=>{const n=nome.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();return (PALAVRAS.find(([r])=>r.test(n))||[0,"semana"])[1];};
@@ -147,10 +148,11 @@ async function montar({tema,cor,logo,fundo,proprio}){
  }else if(marca||cor!=="tema"&&CORES[cor]&&cor!=="marca"){
   const x=CORES[cor],[a,b]=marca||[x["--faixa"]||"#0a3f94",x["--borda"]||"#38bdf8"];
   r.vars=marca?paleta(marca):cor==="azul"?paleta(["#0a3f94","#5fd0ff"]):{...paleta([a,b]),...x,"--giro-cor":"none"};
-  [r.fundo,r.titulo]=await Promise.all(slug==="propria"?[fundo||repintarDuas(r.fundo,a,b,.3),repintarDuas(r.titulo,a,b,.23,[[125,474,53],[762,490,38]])]:[fundo||repintar(r.fundo,a,MEIO,0,v.lisa?`${PASTA}mascara-${slug}.webp`:""),repintar(r.titulo,b,FITA,.69)]);r.vars["--sob"]=legivel(b);
+  [r.fundo,r.titulo]=await Promise.all(slug==="propria"?[fundo||repintarDuas(r.fundo,a,b,.3),repintarDuas(r.titulo,a,b,.23,[[125,474,53],[762,490,38]])]:[fundo||repintar(r.fundo,v.forma==="solta"?b:a,MEIO,0,v.lisa?`${PASTA}mascara-${slug}.webp`:""),repintar(r.titulo,b,FITA,.69)]);r.vars["--sob"]=legivel(b);
  }else{r.vars=paleta(v.cores);if(v.sob)r.vars["--sob"]=v.sob;if(slug==="cliente")r.vars["--sob"]="#3b2600";}
  if(da&&da.clara)r.vars["--placa"]=misturar(r.vars["--faixa"]||"#0a3f94","#000000",.6);
  if(logo){const base=r.vars["--faixa"]||"#0a3f94";[r.logoTopo,r.logoRodape]=await Promise.all([logoSobre(logo,r.vars["--placa"]||"#ffffff",310,140,4),logoSobre(logo,misturar(base,"#000000",.18),240,78,3)]);}
+ if(v.forma==="solta"){const b=r.vars["--borda"];r.vars["--solto"]=ate(r.vars["--faixa"],b,5,contraste("#000000",b)>5?"#000000":"#ffffff");} // o nome fica direto no cenário, que tem a cor de destaque
  if(fundo)r.fundo=fundo;
  return r;
 }
@@ -161,5 +163,11 @@ function vestir(arte,r,logo){
  const m=arte.querySelector("#a-marca");m.replaceChildren();if(r.topo!=="centro"){const i=new Image();i.alt="";i.src=r.logoTopo||logo;m.append(i);}
  const pe=arte.querySelector("#a-logo img");if(pe&&r.logoRodape)pe.src=r.logoRodape;
 }
-return {logoSobre,temaDe,mini,montar,vestir,coresDaLogo,VISUAIS};
+// produtos soltos no cenário: a foto que tem fundo ganha uma placa branca atrás
+async function placas(arte){
+ if(!arte.classList.contains("f-solta"))return;
+ await Promise.all([...arte.querySelectorAll(".c .foto")].map(async i=>{try{await i.decode();}catch{return;}const L=64,g=tela(i,L,L)[1],beira=[[0,0,L,1],[0,L-1,L,1],[0,0,1,L],[L-1,0,1,L]].flatMap(r=>[...g.getImageData(...r).data].filter((_,k)=>k%4===3));i.parentNode.classList.toggle("opaca",beira.filter(a=>a>200).length>beira.length*.95);}));
+}
+const semCaixa=nome=>VISUAIS[temaDe(nome)].forma==="solta";
+return {placas,semCaixa,logoSobre,temaDe,mini,montar,vestir,coresDaLogo,VISUAIS};
 })();
