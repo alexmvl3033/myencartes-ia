@@ -9,9 +9,14 @@ const CORES={ // "tema" usa as cores do próprio tema e "marca" as da logo
  laranja:{"--giro-cor":"hue-rotate(-178deg) saturate(1.8)","--borda":"#fb923c","--faixa":"#b93f0a","--etq":"linear-gradient(#ffe766,#facc15)","--etq-b":"#d99a00","--num":"#8a2c04","--rodape":"linear-gradient(#ea580c,#8a2c04)","--claro":"#fde68a"},
  rosa:{"--giro-cor":"hue-rotate(125deg) saturate(1.4)","--borda":"#f472b6","--faixa":"#ad1457","--etq":"linear-gradient(#ffd6ea,#ffa3cf)","--etq-b":"#db2777","--num":"#860f45","--rodape":"linear-gradient(#db2777,#7d0f42)","--claro":"#fbcfe8"}};
 const LETRAS={moderna:["Montserrat",'"Open Sans"'],impacto:["Anton","Anton"],amiga:['"Baloo 2"','"Baloo 2"']};
-const precoHTML=(a,b)=>{ // a e b são só números
+const precoHTML=(a,b,un="UND")=>{ // a e b são só números
  const d=a.length>1?24:0,g=a.length>2?`;font-size:${Math.floor(165/a.length)}px;top:14px`:"";
- return `<span class="rs" style="left:${31-d}px">R$</span><span class="in" style="right:calc(100% - ${125+d}px)${g}">${a}</span><span class="ct" style="left:${123+d}px">,${b}</span><span class="un" style="left:${135+d}px">UND</span>`;
+ return `<span class="rs" style="left:${31-d}px">R$</span><span class="in" style="right:calc(100% - ${125+d}px)${g}">${a}</span><span class="ct" style="left:${123+d}px">,${b}</span><span class="un" style="left:${135+d}px">${un}</span>`;
+};
+// "Tomate kg" é vendido por quilo: o KG vai para o preço e sai do nome. Em "Arroz 1kg" e "Arroz 5 kg" o peso é do pacote e o preço continua por unidade
+const unidadeDe=nome=>{
+ let un="UND";const limpo=nome.replace(/(^|[\s\/(-]+)(?:(?:o|por|no)\s+)?(?:kg|quilo|kilo)[.)]*(?=[\s\/-]|$)/gi,(m,_,i)=>{if(/\d$/.test(nome.slice(0,i)))return m;un="KG";return " ";}).replace(/\s+/g," ").trim();
+ return un==="KG"&&limpo?{nome:limpo,un}:{nome,un:"UND"};
 };
 const NOME_COR=c=>({tema:"Cores do tema",marca:"Cores da minha marca"})[c]||c[0].toUpperCase()+c.slice(1),corDe=nome=>Object.keys(CORES).find(c=>NOME_COR(c)===nome)||"tema";
 const TINTAS={tema:"conic-gradient(#ef4444,#facc15,#22c55e,#3b82f6,#a855f7,#ef4444)",marca:"linear-gradient(135deg,#fff 50%,#38bdf8 50%)",azul:"#0ea5e9",vermelho:"#dc2626",verde:"#16a34a",roxo:"#9333ea",amarelo:"#facc15",laranja:"#f97316",rosa:"#ec4899"};

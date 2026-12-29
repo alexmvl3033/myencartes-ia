@@ -4,10 +4,12 @@ from difflib import SequenceMatcher
 from pathlib import Path
 
 PASTA = Path(__file__).parent / "acervo"
-LIGACOES = set("de da do das dos com c p para e o a em ao na no por un und unid unidade kg g l lt ml cada".split())
+LIGACOES = set("de da do das dos com c p para e o a em ao na no por un und unid unidade kg quilo kilo g l lt ml cada".split())
 # o cliente pode escrever e a foto não precisa ter
 SOLTAS = set("pacote pct garrafa caixa cx lata pet vidro sache bandeja tradicional especial fardo congelado congelada resfriado resfriada fresco fresca tipo oferta grande".split())
 SINONIMOS = {"bolacha": "biscoito", "panetone": "panettone", "refri": "refrigerante", "espaguetti": "espaguete", "spaghetti": "espaguete"}
+# nomes que o cliente usa sozinhos: "Limão" é a fruta e nunca uma bebida de limão
+FEIRA = "limao banana melancia manga morango maracuja coco pera ameixa pessego kiwi acerola caju abacate alface coentro couve repolho chuchu abobora jerimum macaxeira berinjela brocolis quiabo inhame".split()
 MEDIDA = re.compile(r"(\d+(?:[.,]\d+)?)\s*(kg|gr?|ml|lt|litros?|l)\b")
 
 
@@ -24,7 +26,7 @@ def raiz(p):
 
 def ler(nome):
     """(palavras em ordem, medida em g ou ml)"""
-    sem = "".join(c for c in unicodedata.normalize("NFD", nome) if not unicodedata.combining(c)).lower()
+    sem = "".join(c for c in unicodedata.normalize("NFD", nome) if not unicodedata.combining(c)).lower().replace("'", "").replace("’", "")
     medida = None
     for n, u in MEDIDA.findall(sem):
         v = float(n.replace(",", ".")); medida = medida or (("ml", v * (1 if u == "ml" else 1000)) if u[0] in "ml" else ("g", v * (1000 if u == "kg" else 1)))
@@ -54,7 +56,7 @@ def item(id, nome, texto, extras=()):
 
 class Acervo:
     def __init__(self):
-        self.itens, self.cabecas = {}, set()
+        self.itens, self.cabecas = {}, {raiz(x) for x in FEIRA}
         for x in json.loads((PASTA / "catalogo.json").read_text(encoding="utf-8")):
             self.itens[x["id"]] = item(x["id"], x["nome"], x["id"].replace("-", " ") + " " + x["medida"], x["extras"].split())
             self.cabecas |= self.itens[x["id"]]["cabecas"]
@@ -74,7 +76,7 @@ class Acervo:
                 if abs(medida[1] - x["medida"][1]) > .03 * medida[1]: continue
                 igual = True
             pedidas = {raiz(p) for p in palavras}
-            sobra = sum(not any(parecida(p, q) for q in pedidas) for p in x["proprias"])
-            nota = (sobra - 1.5 * igual, len(x["id"]))
+            sobra = sum(not any(parecida(p, q) for q in pedidas) for p in x["proprias"] if p != "tradicional")
+            nota = (sobra - 1.5 * igual, sum(not any(parecida(p, q) for q in x["proprias"]) for p in pedidas), len(x["id"]))
             if melhor is None or nota < melhor[0]: melhor = (nota, x)
         return melhor and melhor[1]

@@ -19,6 +19,18 @@ PRODUTOS.forEach(([id,nome,preco,x,y,w,h],i)=>{
  arte.append(c);
 });
 
+// cada tipo de encarte mostra os seus produtos; os cartões são os mesmos, só muda o que vai dentro
+const GERAL=PRODUTOS.map(([id,nome,preco,x,y,w,h])=>({foto:PASTA+id+".webp",nome,preco,un:"UND",caixa:[x,y,w,h]}));
+let lista=GERAL;
+function rechear(c,p,escrever){
+ const f=c.querySelector(".f"),[x,y,w,h]=p.caixa||[10,11,232,168];f.src=p.foto;f.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px;object-fit:contain`;
+ c.querySelector(".v").innerHTML=precoHTML(...p.preco.split(","),p.un);if(escrever)c.querySelector(".n span").textContent=p.nome;
+}
+function mostrarLista(l){
+ lista=l;PRODUTOS.forEach(([id],i)=>{rechear($("#c-"+id),l[i],terminado);$("#m-"+id+" img").src=l[i].foto;});
+ cenas.forEach((c,i)=>rechear(c,l[PRODUTOS.findIndex(p=>p[0]===STORIES[i])],terminado));if(terminado)caber();
+}
+
 let k=1,foco=null,cenas=[];
 // stories: folha e três stories lado a lado; no celular, dois em cima e dois embaixo
 const STORIES=["arroz","cafe","batata"];
@@ -68,10 +80,11 @@ function aplicar(r){
  arte.className=`${cl} t-${propria?"esq":"centro"}`;$("#a-fundo").src=r.fundo;$("#a-titulo").src=r.titulo;$("#a-marca").innerHTML=propria?`<div class="sua-logo">${SUA}</div>`:"";rodapeLogo();
  if($("#a-texto").textContent&&terminado){escrever($("#a-faixa"),faixa());$("#a-data span").textContent=tema==="Ano Novo"?DATA:"OFERTAS VÁLIDAS ENQUANTO DURAREM OS ESTOQUES";}
  cenas.forEach(c=>{c.firstChild.className="st "+cl;c.querySelector(".st-fundo").src=r.fundo;c.querySelector(".st-topo img").src=r.titulo;escrever(c.querySelector(".st-topo svg"),faixa());c.querySelector(".st-pe b").innerHTML=propria?SUA:"My.<i>Encartes</i>";});
+ mostrarLista(LISTAS[r.slug]||GERAL);
 }
 async function vestir(suave){
  const n=++troca,r=await Visual.montar({tema,cor});
- await Promise.all([r.fundo,r.titulo].map(s=>{const i=new Image();i.src=s;return i.decode().catch(()=>{});})); // só troca com a arte já carregada
+ await Promise.all([r.fundo,r.titulo,...(LISTAS[r.slug]||GERAL).map(p=>p.foto)].map(s=>{const i=new Image();i.src=s;return i.decode().catch(()=>{});})); // só troca com a arte já carregada
  if(n!==troca)return;aplicar(r);
  if(suave&&!matchMedia("(prefers-reduced-motion:reduce)").matches)[folha,...cenas].forEach((e,i)=>e.animate([{opacity:.15,scale:.95},{opacity:1,scale:1}],{duration:460,delay:i*70,easing:"cubic-bezier(.2,.8,.2,1)",fill:"backwards"}));
 }

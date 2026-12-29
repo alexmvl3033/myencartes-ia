@@ -57,7 +57,7 @@ $("datFiltro").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefau
 const contar=()=>{const n=$("lisTexto").value.split("\n").filter(x=>x.trim()).length;$("lisConta").textContent=`${n} de ${r.qtd} produtos`;$("lisConta").classList.toggle("passou",n>r.qtd);};
 $("lisTexto").addEventListener("input",()=>{r.lista=$("lisTexto").value;salvar();contar();$("lisErro").textContent="";});
 const abrirEscolha=()=>{lista.close();mostrar();$("datas").hidden=true;escolha.showModal();escolha.scrollTop=0;};
-const abrirLista=()=>{escolha.close();mostrar();$("lisTexto").value=r.lista;$("lisErro").textContent="";contar();lista.showModal();$("lisTexto").focus();};
+const abrirLista=()=>{escolha.close();mostrar();$("lisTexto").placeholder=exemploDe(r.tema);$("lisTexto").value=r.lista;$("lisErro").textContent="";contar();lista.showModal();$("lisTexto").focus();};
 document.querySelectorAll("[data-passo]").forEach(b=>b.addEventListener("click",b.dataset.passo==="escolha"?abrirEscolha:abrirLista));
 document.querySelectorAll(".janela [data-fechar]").forEach(b=>b.addEventListener("click",()=>b.closest("dialog").close()));
 $("lisForm").addEventListener("submit",async e=>{

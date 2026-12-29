@@ -348,6 +348,24 @@
 "extras": ""
 },
 {
+"id": "desodorante-monange-clinical-150ml",
+"nome": "Desodorante Monange Clinical 150ml",
+"medida": "",
+"extras": ""
+},
+{
+"id": "desodorante-monange-esporte-150ml",
+"nome": "Desodorante Monange Esporte 150ml",
+"medida": "",
+"extras": ""
+},
+{
+"id": "desodorante-monange-flor-de-lavanda-150ml",
+"nome": "Desodorante Monange Flor de Lavanda 150ml",
+"medida": "",
+"extras": ""
+},
+{
 "id": "desodorante-rexona-150ml",
 "nome": "Desodorante Rexona 150ml",
 "medida": "",
@@ -558,6 +576,30 @@
 "extras": ""
 },
 {
+"id": "hidratante-paixao-avela-200ml",
+"nome": "Hidratante Paixão Avelã 200ml",
+"medida": "",
+"extras": ""
+},
+{
+"id": "hidratante-paixao-flor-de-baunilha-200ml",
+"nome": "Hidratante Paixão Flor de Baunilha 200ml",
+"medida": "",
+"extras": ""
+},
+{
+"id": "hidratante-paixao-tentadora-200ml",
+"nome": "Hidratante Paixão Tentadora 200ml",
+"medida": "",
+"extras": ""
+},
+{
+"id": "kit-laborene-maracuja-e-alecrim",
+"nome": "Kit Laborene Maracujá e Alecrim",
+"medida": "",
+"extras": ""
+},
+{
 "id": "kit-laborene-rosa-mosqueta-e-morango",
 "nome": "Kit Laborene Rosa Mosqueta e Morango",
 "medida": "",
@@ -596,6 +638,24 @@
 {
 "id": "limpador-casa-perfume-500ml",
 "nome": "Limpador Casa Perfume 500ml",
+"medida": "",
+"extras": "*multiuso"
+},
+{
+"id": "limpador-casa-perfume-azul-500ml",
+"nome": "Limpador Casa Perfume Azul 500ml",
+"medida": "",
+"extras": "*multiuso"
+},
+{
+"id": "limpador-casa-perfume-branco-500ml",
+"nome": "Limpador Casa Perfume Branco 500ml",
+"medida": "",
+"extras": "*multiuso"
+},
+{
+"id": "limpador-casa-perfume-lilas-500ml",
+"nome": "Limpador Casa Perfume Lilás 500ml",
 "medida": "",
 "extras": "*multiuso"
 },
@@ -656,6 +716,12 @@
 {
 "id": "maionese-hellmanns-200g",
 "nome": "Maionese Hellmann's 200g",
+"medida": "",
+"extras": ""
+},
+{
+"id": "maionese-hellmanns-200g-sache",
+"nome": "Maionese Hellmann's 200g Sachê",
 "medida": "",
 "extras": ""
 },
@@ -771,7 +837,13 @@
 "id": "panettone-bauducco-chocolate-400g",
 "nome": "Panettone Bauducco Chocolate 400g",
 "medida": "",
-"extras": ""
+"extras": "*chocottone chocolate"
+},
+{
+"id": "panettone-bauducco-chocottone-400g",
+"nome": "Panettone Bauducco Chocottone 400g",
+"medida": "",
+"extras": "*chocottone chocolate"
 },
 {
 "id": "panettone-bauducco-frutas-400g",
@@ -867,13 +939,13 @@
 "id": "redwave-2l-melancia",
 "nome": "Redwave 2l Melancia",
 "medida": "",
-"extras": ""
+"extras": "*energético red wave"
 },
 {
 "id": "redwave-2l-tradicional",
 "nome": "Redwave 2l Tradicional",
 "medida": "",
-"extras": ""
+"extras": "*energético red wave"
 },
 {
 "id": "sabao-assim-em-po-400g-sache",
@@ -930,6 +1002,24 @@
 "extras": ""
 },
 {
+"id": "sabonete-liquido-alyne-campo-de-rosas-1l",
+"nome": "Sabonete Líquido Alyne Campo de Rosas 1l",
+"medida": "",
+"extras": ""
+},
+{
+"id": "sabonete-liquido-alyne-erva-doce-1l",
+"nome": "Sabonete Líquido Alyne Erva Doce 1l",
+"medida": "",
+"extras": ""
+},
+{
+"id": "sabonete-liquido-alyne-morango-silvestre-1l",
+"nome": "Sabonete Líquido Alyne Morango Silvestre 1l",
+"medida": "",
+"extras": ""
+},
+{
 "id": "salame-fatiado-perdigao-100g",
 "nome": "Salame Fatiado Perdigão 100g",
 "medida": "",
@@ -938,6 +1028,12 @@
 {
 "id": "salame-perdigao-ouro-100g",
 "nome": "Salame Perdigão Ouro 100g",
+"medida": "",
+"extras": ""
+},
+{
+"id": "smirnoff-ice-275ml-original",
+"nome": "Smirnoff ice 275ml Original",
 "medida": "",
 "extras": ""
 },
@@ -1005,7 +1101,7 @@
 "id": "vinho-quinta-do-morgado-750ml",
 "nome": "Vinho Quinta do Morgado 750ml",
 "medida": "",
-"extras": ""
+"extras": "tinto suave"
 },
 {
 "id": "vinho-sao-braz-900ml",
@@ -1078,5 +1174,11 @@
 "nome": "Ypióca Ouro 965ml",
 "medida": "",
 "extras": ""
+},
+{
+"id": "zinebra-galia-960ml",
+"nome": "Zinebra Gália 960ml",
+"medida": "",
+"extras": "*genebra"
 }
 ]

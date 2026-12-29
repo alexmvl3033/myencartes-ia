@@ -163,7 +163,7 @@ fieldset{border:0;padding:0;margin-top:16px}legend{font-weight:700;margin-bottom
 <dialog id="escolher" aria-labelledby="escTitulo"><h2 id="escTitulo">Escolher do acervo</h2><p id="escPara"></p><label for="escFiltro">Procurar</label><input id="escFiltro" placeholder="Arroz"><div id="escLista"></div>
 <div class="acoes"><button class="voltar" type="button" data-fechar>Voltar</button></div></dialog>
 <script src="temas.js"></script>
-<script src="visual.js"></script>
+<script src="visual.js"></script><script src="produtos.js"></script>
 <script src="baixar.js"></script>
 <script src="destaques.js"></script>
 <script src="stories.js"></script>
@@ -331,13 +331,13 @@ function verEncarte(p){
  $("a-texto").textContent=faixaDe(p.tema,t.perfil?t.perfil.nome:t.mercado,feitoPorEle(p));$("a-data").firstChild.textContent=validade(p.de,p.ate);$("a-teste").hidden=!!p.plano;rodape();
  const col={24:6,48:8}[p.max]||4,z=4/col;des=p.destaques?comDestaques(p.max,p.destaques,p.itens.length):null;$("grade").style.cssText=des?"left:0;top:0":`left:20px;top:${p.max===24?372:318}px;transform:scale(${z})`;
  $("grade").replaceChildren(...p.itens.map((x,i)=>{
-  const {nome,reais,cent}=partes(x),c=document.createElement("div");
+  const {nome,reais,cent}=partes(x),{nome:escrito,un}=unidadeDe(nome),c=document.createElement("div");
   c.className="c";if(des)des.por(c,i);else c.style.cssText=`left:${263*(i%col)}px;top:${342*Math.floor(i/col)}px`;
   const foto=fotoDe(nome);
-  c.innerHTML=`<div class="q p on"></div>${foto?`<img class="foto" src="${foto.src}" alt="">`:'<div class="semfoto">Foto do produto</div>'}<div class="n p on"><span></span></div><div class="v p on">${precoHTML(reais,cent)}</div>`;
+  c.innerHTML=`<div class="q p on"></div>${foto?`<img class="foto" src="${foto.src}" alt="">`:'<div class="semfoto">Foto do produto</div>'}<div class="n p on"><span></span></div><div class="v p on">${precoHTML(reais,cent,un)}</div>`;
   // divide o nome em duas linhas parecidas
-  const w=nome.split(/\s+/);let corte=1,melhor=1e9;for(let k=1;k<w.length;k++){const d=Math.max(w.slice(0,k).join(" ").length,w.slice(k).join(" ").length);if(d<melhor){melhor=d;corte=k;}}
-  c.querySelector(".n span").textContent=w.length>1?w.slice(0,corte).join(" ")+"\n"+w.slice(corte).join(" "):nome;return c;}));if(des)$("grade").prepend(...des.painel());
+  const w=escrito.split(/\s+/);let corte=1,melhor=1e9;for(let k=1;k<w.length;k++){const d=Math.max(w.slice(0,k).join(" ").length,w.slice(k).join(" ").length);if(d<melhor){melhor=d;corte=k;}}
+  c.querySelector(".n span").textContent=w.length>1?w.slice(0,corte).join(" ")+"\n"+w.slice(corte).join(" "):escrito;return c;}));if(des)$("grade").prepend(...des.painel());
  if(!$("ver").open)$("ver").showModal();escolhasDoVisual(p);
  const k=Math.min((innerWidth*.96-46)/1081,Math.max(420,innerHeight*.92-300)/1442);
  $("quadro").style.width=1081*k+"px";$("quadro").style.height=1442*k+"px";arte.style.transform=`scale(${k})`;
@@ -504,7 +504,7 @@ $("canSim").onclick=async()=>{const b=$("canSim");b.disabled=true;try{novoEstado
 const opcao=(s,v)=>{if(![...s.options].some(o=>o.value===v))s.add(new Option(v));s.value=v;};
 for(const s of ["tema","visTema"]){$(s).add(new Option(PROPRIO,PROPRIO));Object.keys(TEMAS).forEach((x,i)=>$(s).add(new Option(x,x,!i,!i)));};for(const s of ["cor","visCor"])Object.keys(CORES).forEach(x=>$(s).add(new Option(NOME_COR(x),NOME_COR(x))));
 async function verEscolha(){
- const e=temaEscolhido($("tema"));$("temaPrevia").hidden=!!e.fundo;$("temaModelo").hidden=!e.fundo;if(e.fundo)await verModelo(e.fundo);else $("temaPrevia").src=Visual.mini(e.tema);const d=$("marcaDica");d.replaceChildren();if($("tema").value===PROPRIO&&!temLogo())d.textContent="Envie a sua logo no perfil para o encarte sair com ela e com as suas cores.";if(corDe($("cor").value)!=="marca"||!temLogo())return;
+ const e=temaEscolhido($("tema"));$("produtos").placeholder=exemploDe(e.tema);$("temaPrevia").hidden=!!e.fundo;$("temaModelo").hidden=!e.fundo;if(e.fundo)await verModelo(e.fundo);else $("temaPrevia").src=Visual.mini(e.tema);const d=$("marcaDica");d.replaceChildren();if($("tema").value===PROPRIO&&!temLogo())d.textContent="Envie a sua logo no perfil para o encarte sair com ela e com as suas cores.";if(corDe($("cor").value)!=="marca"||!temLogo())return;
  const {cores,propria}=await Visual.coresDaLogo(t.perfil.logo);d.replaceChildren(...cores.map(c=>{const i=document.createElement("i");i.style.background=c;return i;}),propria?"Cores tiradas da sua logo":"A sua logo não tem cor, então usamos estas");
 }
 $("cor").onchange=()=>verEscolha().catch(()=>{});$("tema").onchange=()=>{comMarca($("tema"),$("cor"));$("cor").onchange();};
